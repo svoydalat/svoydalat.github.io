@@ -135,3 +135,10 @@ html[data-theme="dark"] .postcard__chip[aria-pressed="true"] { background: #5E5A
 /* «Умножение» цвета для картинок на светлой бумаге на тёмном фоне гасит их — отключаем */
 html[data-theme="dark"] .stamp__pic img,
 html[data-theme="dark"] .review-flower { mix-blend-mode: normal; }
+
+/* Нижняя панель: активная вкладка видна и в тёмной теме; на карте панель непрозрачная — метки под ней не просвечивают */
+html[data-theme="dark"] .tabbar a[aria-current="page"] { color: var(--sunflower); background: rgb(255 255 255 / 0.08); }
+html[data-theme="dark"] .mhead ~ .tabbar,
+html[data-theme="dark"] body:has(#map) .tabbar { background: var(--paper); }
+/* Кнопка «Заказать пакет»: при наведении не темнеет до коричневого */
+html[data-theme="dark"] .price-card--hit .price-card__btn:hover { background: #F5C85A; }

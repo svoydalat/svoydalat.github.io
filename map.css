@@ -93,7 +93,7 @@ svg { display: block; }
 .brand__logo {
   display: grid; place-items: center; flex: none;
   width: 40px; height: 40px; border-radius: 50%;
-  background: var(--pine-800); color: var(--sunflower-soft);
+  background: var(--pine-800); color: #FAE7B8;
 }
 .brand__logo svg { width: 20px; height: 20px; }
 .brand__text { line-height: 1; min-width: 0; }
@@ -296,13 +296,13 @@ svg { display: block; }
   transform-origin: center;
   background: var(--c);
   color: #fff;
-  box-shadow: 0 0 0 3px var(--card), 0 10px 18px -6px rgb(19 42 34 / 0.65);
+  box-shadow: 0 0 0 3px #fff, 0 10px 18px -6px rgb(19 42 34 / 0.65);
   transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
 }
 .pin svg { width: 22px; height: 22px; transform: rotate(45deg); }
 @media (hover: hover) { .pin-anchor:hover .pin { transform: rotate(-45deg) scale(1.12); } }
 .pin-anchor.is-active { z-index: 900 !important; }
-.pin-anchor.is-active .pin { transform: rotate(-45deg) scale(1.22); box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--c), 0 12px 22px -6px rgb(19 42 34 / 0.7); }
+.pin-anchor.is-active .pin { transform: rotate(-45deg) scale(1.22); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--c), 0 12px 22px -6px rgb(19 42 34 / 0.7); }
 /* Ореол активного маркера: два мягких расходящихся кольца цвета категории */
 .pin::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; box-shadow: 0 0 0 0 var(--c); opacity: 0; pointer-events: none; }
 .pin-anchor.is-active .pin::before { animation: pin-halo 1.6s ease-out 2; }
@@ -498,7 +498,7 @@ svg { display: block; }
 .card__name, .card__vi, .card__meta, .place__name, .place__vi, .place__desc, .place__tip p, .zone-pop { overflow-wrap: break-word; }
 
 /* ---------- Избранное на маркере ---------- */
-.pin--fav { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--sunflower), 0 10px 18px -6px rgb(19 42 34 / 0.65); }
+.pin--fav { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--sunflower), 0 10px 18px -6px rgb(19 42 34 / 0.65); }
 .pin--fav::after {
   content: "★";
   position: absolute; top: -9px; right: -9px;
@@ -512,7 +512,7 @@ svg { display: block; }
 /* ---------- Режим «Сейчас» ---------- */
 .chip--now { --c: var(--pine-600); }
 .chip--now[aria-pressed="true"] { background: var(--sunflower); color: var(--on-light); }
-.pin--now { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--sunflower), 0 10px 18px -6px rgb(19 42 34 / 0.65); }
+.pin--now { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--sunflower), 0 10px 18px -6px rgb(19 42 34 / 0.65); }
 .pin--dim { opacity: 0.45; filter: saturate(0.5); }
 .card__now { color: var(--pt-700, var(--pine-700)); font-weight: 700; }
 .place__now { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
@@ -558,7 +558,7 @@ body.route-open .mobile-bar, body.route-open .fav-bar { display: none; }
 .route-step__txt { display: grid; gap: 2px; min-width: 0; }
 .route-step__name { font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: break-word; }
 .route-step__note { font-size: 13px; color: var(--ink-soft); overflow-wrap: break-word; }
-.route-num { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; font-size: 16px; box-shadow: 0 0 0 3px var(--card), 0 8px 14px -6px rgb(19 42 34 / 0.65); }
+.route-num { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; font-size: 16px; box-shadow: 0 0 0 3px #fff, 0 8px 14px -6px rgb(19 42 34 / 0.65); }
 
 /* ---------- Отклик на касание ---------- */
 .btn, .chip, .card, .star, .fav-bar__send, .locate-btn { transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -612,9 +612,10 @@ body.route-open .mobile-bar, body.route-open .fav-bar { display: none; }
   display: grid; place-items: center;
   width: 2.5rem; height: 2.5rem; border-radius: 9999px;
   transform: translate(-50%, -50%);
-  background: var(--pine-900); color: var(--sunflower-soft);
-  font: 700 14px/1 Onest, system-ui, sans-serif;
-  box-shadow: 0 0 0 4px rgb(78 122 97 / 0.35), 0 10px 22px -8px rgb(19 42 34 / 0.7);
+  /* цвета заданы числами: подложка карты светлая в обеих темах */
+  background: #F0B62A; color: #132A22;
+  font: 800 15px/1 Onest, system-ui, sans-serif;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgb(240 182 42 / 0.35), 0 10px 22px -8px rgb(19 42 34 / 0.7);
   cursor: pointer;
 }
 
