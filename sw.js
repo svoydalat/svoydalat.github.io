@@ -3,9 +3,9 @@
    После изменения файлов сайта увеличьте номер версии в VERSION.
    CRM (/crm/) живёт отдельно, у неё свой service worker — здесь она не обрабатывается.
    ========================================================= */
-const VERSION = 'svoy-dalat-v67';
+const VERSION = 'svoy-dalat-v68';
 const SHELL = `${VERSION}-shell`;
-const TILES = `${VERSION}-tiles`;
+const TILES = 'svoy-dalat-tiles'; // без версии: при обновлении сайта плитки карты не стираются
 const PHOTOS = `${VERSION}-photos`;
 const NETWORK_TIMEOUT_MS = 3000; // дольше ждать сеть не стоим: на слабом интернете открываем сохранённую копию
 const MAX_PHOTOS = 150; // фото каталога: храним недавно открытые, снятые с публикации объекты не копятся
@@ -46,7 +46,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('svoy-dalat-') && !k.startsWith(`${VERSION}-`)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('svoy-dalat-') && k !== TILES && !k.startsWith(`${VERSION}-`)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
