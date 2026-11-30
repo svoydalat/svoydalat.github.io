@@ -761,6 +761,12 @@
       leadForm.elements.arrival.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
+    // Невалидное поле внутри свёрнутого «Уточнить детали» нельзя сфокусировать — браузер молча не отправит форму
+    leadForm.addEventListener('invalid', (e) => {
+      const box = e.target.closest('details');
+      if (box && !box.open) box.open = true;
+    }, true);
+
     leadForm.elements.channel.addEventListener('change', (e) => {
       applyChannel(leadForm.elements.contact, e.target.value);
     });

@@ -107,3 +107,8 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Поле с ошибкой: рамка + текст ошибки в статусе (связь через aria-describedby) */
+.podbor-field [aria-invalid="true"],
+.podbor-form input[aria-invalid="true"] { outline: 2px solid #b3402a; outline-offset: 1px; }
+.podbor-status:not(:empty) { font-weight: 600; }
