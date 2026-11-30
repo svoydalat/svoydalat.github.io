@@ -245,9 +245,12 @@ body::after {
   filter: drop-shadow(0 14px 18px rgb(19 42 34 / 0.25));
 }
 
-.stamp-badge__text {
-  transform-origin: 60px 60px;
+/* Вращается HTML-обёртка (слой композитора), а не <g> внутри SVG под drop-shadow — без покадровой перерисовки */
+.stamp-badge__spin {
+  position: absolute;
+  inset: 0;
   animation: spin 40s linear infinite;
+  will-change: transform;
 }
 
 @keyframes spin {
@@ -366,7 +369,7 @@ body::after {
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--sunflower-soft);
+  color: #FAE7B8;
 }
 
 /* Разделитель — цветок дикого подсолнуха */
@@ -869,7 +872,7 @@ body.map-is-full { overflow: hidden; }
   height: 2.4rem;
   border-radius: 9999px;
   background: var(--pine-900);
-  color: var(--sunflower-soft);
+  color: #FAE7B8;
   font-size: 14px;
   box-shadow: 0 0 0 4px rgb(78 122 97 / 0.35), 0 10px 22px -8px rgb(19 42 34 / 0.7);
 }
@@ -1192,7 +1195,7 @@ body.map-is-full { overflow: hidden; }
   .arch-fog span,
   .arch-stars,
   .arch-lights i,
-  .stamp-badge__text,
+  .stamp-badge__spin,
   .hero-mist span,
   .night-sky,
   .marquee-track { animation: none; }
@@ -1829,8 +1832,10 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
   animation: arch-flicker 5s ease-in-out infinite alternate;
 }
 .arch-lights i:nth-child(3n) { animation-delay: -1.7s; animation-duration: 6.5s; }
-.arch-lights i:nth-child(4n) { animation-delay: -3.1s; opacity: 0.75; }
-@keyframes arch-flicker { 0%, 70% { filter: brightness(1); } 100% { filter: brightness(0.75); } }
+.arch-lights i:nth-child(4n) { animation-delay: -3.1s; animation-name: arch-flicker-dim; opacity: 0.75; }
+/* Мерцание через opacity (на композиторе), а не filter: brightness — без перерисовки 26 огней */
+@keyframes arch-flicker { 0%, 70% { opacity: 1; } 100% { opacity: 0.75; } }
+@keyframes arch-flicker-dim { 0%, 70% { opacity: 0.75; } 100% { opacity: 0.5625; } }
 
 /* Логотип «перетекает» между страницами (главная, подбор, документы, карта) */
 .vt-logo { view-transition-name: brand-logo; }
@@ -1871,6 +1876,7 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
 .climate__pick { display: grid; gap: 0.3rem; font-size: 0.8125rem; font-weight: 500; color: var(--ink-soft); }
 .climate__pick select {
   min-width: 13rem;
+  min-height: 44px;
   padding: 0.65rem 2.4rem 0.65rem 1rem;
   border: 0;
   border-radius: 9999px;
@@ -1956,7 +1962,7 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
   border: 0;
   border-radius: 50%;
   background: var(--sunflower);
-  color: var(--ink);
+  color: #16251F;
   font-weight: 700;
   font-size: 0.9375rem;
   box-shadow: 0 0 0 3px var(--card), 0 8px 18px -6px rgb(19 42 34 / 0.6);
@@ -1972,6 +1978,8 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
   border: 2px solid var(--sunflower);
   animation: xray-pulse 2.2s ease-out infinite;
 }
+/* Зона касания не меньше 44 px, сама метка того же размера */
+.xray__pin::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 .xray__pin:hover { transform: translate(-50%, -50%) scale(1.1); }
 .xray__pin[aria-pressed="true"] { background: var(--pine-800); color: var(--on-dark); transform: translate(-50%, -50%) scale(1.15); }
 .xray__pin[aria-pressed="true"]::before { border-color: var(--pine-600); }
@@ -2149,6 +2157,7 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
 }
 .postcard__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
 .postcard__chip {
+  position: relative;
   padding: 0.5rem 0.95rem;
   border: 0;
   border-radius: 9999px;
@@ -2160,6 +2169,10 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
+/* Чекбоксы согласия: зона касания (вся подпись) не меньше 44 px без сдвига вёрстки */
+label:has(> input[type="checkbox"]:not(.sr-only)) { padding-block: 3px; margin-block: -3px; }
+/* Зона касания 44 px по высоте без изменения вида чипа */
+.postcard__chip::after { content: ""; position: absolute; inset: -3px 0; }
 .postcard__chip:hover { background: var(--paper-deep); }
 .postcard__chip[aria-pressed="true"] { background: var(--hydrangea-deep); color: #fff; box-shadow: none; }
 .postcard__send {

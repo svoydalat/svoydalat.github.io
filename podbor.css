@@ -29,7 +29,7 @@
   place-items: center;
   border-radius: 999px;
   background: var(--pine-800);
-  color: var(--sunflower-soft);
+  color: #FAE7B8;
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.25rem;
   font-weight: 700;
@@ -89,7 +89,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.podbor-send { background: var(--pine-900); color: var(--paper); }
+.podbor-send { background: var(--pine-900); color: #F5F2EB; }
 .podbor-send svg { width: 1.2rem; height: 1.2rem; }
 .podbor-copy { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgb(22 37 31 / 0.2); }
 .podbor-send:focus-visible,

@@ -144,34 +144,73 @@
       }
     });
 
-    const top = target.getBoundingClientRect().top + window.scrollY - header.offsetHeight;
+    // Меню закрывается с переходом (display allow-discrete) и ещё 0,28 с входит в высоту шапки —
+    // поэтому высоту шапки берём до верха меню, иначе с телефона переход недолетал на высоту меню
+    let headerH = header.offsetHeight;
+    if (getComputedStyle(menu).display !== 'none') {
+      headerH = menu.getBoundingClientRect().top - header.getBoundingClientRect().top - parseFloat(getComputedStyle(menu).marginTop);
+    }
+    const top = target.getBoundingClientRect().top + window.scrollY - headerH;
     window.scrollTo({ top: Math.max(top, 0), behavior: reduceMotion ? 'auto' : 'smooth' });
     history.replaceState(null, '', `#${id}`);
   });
 
   /* ---------- Шапка и плавающая кнопка при прокрутке ---------- */
-  let lastY = window.scrollY;
-  const onScroll = () => {
+  // Размеры не читаем в обработчике прокрутки (иначе синхронная перекомпоновка):
+  // высота героя — из ResizeObserver, положение футера — из IntersectionObserver, ширина — из matchMedia
+  let lastY = null; // scrollY при старте тоже вызывает компоновку — берём в первом кадре
+  let heroHeight = 0;
+  let inFooter = false;
+  let ticking = false;
+  const narrowMq = window.matchMedia('(max-width: 639.98px)');
+  let isNarrow = narrowMq.matches;
+  narrowMq.addEventListener?.('change', (e) => { isNarrow = e.matches; });
+
+  const updateOnScroll = () => {
+    ticking = false;
     const y = window.scrollY;
+    if (lastY === null) lastY = y;
     header.classList.toggle('is-scrolled', y > 10);
 
     // Телефон: шапка прячется при прокрутке вниз и возвращается при прокрутке вверх
     const dy = y - lastY;
     if (Math.abs(dy) > 8) {
       const menuOpen = !menu.classList.contains('hidden');
-      const hide = dy > 0 && y > 80 && window.innerWidth < 640 && !menuOpen;
+      const hide = dy > 0 && y > 80 && isNarrow && !menuOpen;
       header.classList.toggle('is-hidden', hide);
       lastY = y;
     }
 
     // Кнопка видна после hero и прячется в футере, где уже есть своя кнопка Telegram
-    const pastHero = y > hero.offsetHeight * 0.7;
-    const inFooter = footer.getBoundingClientRect().top < window.innerHeight - 120;
+    const pastHero = heroHeight > 0 && y > heroHeight * 0.7;
     fab.classList.toggle('is-visible', pastHero && !inFooter);
   };
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateOnScroll);
+  };
 
+  if ('ResizeObserver' in window) {
+    new ResizeObserver((entries) => {
+      const box = entries[0].borderBoxSize?.[0];
+      heroHeight = box ? box.blockSize : hero.offsetHeight;
+      onScroll();
+    }).observe(hero);
+  } else {
+    heroHeight = hero.offsetHeight;
+    onScroll();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      inFooter = entry.isIntersecting || entry.boundingClientRect.top < 0;
+      onScroll();
+    }, { rootMargin: '0px 0px -120px 0px' }).observe(footer);
+  }
+
+  // Первый расчёт запускает ResizeObserver героя (после первой компоновки), отдельный вызов не нужен
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 
   /* ---------- Появление блоков при скролле ---------- */
   const revealEls = document.querySelectorAll('.reveal');
@@ -179,17 +218,15 @@
   if ('IntersectionObserver' in window && !reduceMotion) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+        // Большие блоки не прячем — иначе на экране остаётся пустота.
+        // Высоту берём из записи наблюдателя, а не offsetHeight при старте (это давало принудительную компоновку)
+        if (!entry.isIntersecting && entry.boundingClientRect.height <= 600) return;
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
     }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 
-    revealEls.forEach((el) => {
-      // Большие блоки не прячем — иначе на экране остаётся пустота
-      if (el.offsetHeight > 600) el.classList.add('is-visible');
-      else observer.observe(el);
-    });
+    revealEls.forEach((el) => observer.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
@@ -304,7 +341,9 @@
 
   if (weatherEls.length) {
     loadWeather();
-    setInterval(loadWeather, WEATHER_TTL_MS);
+    // В фоновой вкладке в сеть не ходим; при возвращении обновляем (свежий кэш не даст лишнего запроса)
+    setInterval(() => { if (!document.hidden) loadWeather(); }, WEATHER_TTL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadWeather(); });
   }
 
   /* ---------- «Рентген объявления»: точка на рисунке ↔ пункт списка ---------- */
@@ -408,7 +447,11 @@
       monthsBox.querySelectorAll('.plan__month').forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === m)));
       // Выбранный месяц — в центр ленты (на телефоне она листается)
       const active = monthsBox.children[m];
-      monthsBox.scrollLeft = active.offsetLeft - monthsBox.offsetLeft - (monthsBox.clientWidth - active.offsetWidth) / 2;
+      const centerMonth = () => {
+        monthsBox.scrollLeft = active.offsetLeft - monthsBox.offsetLeft - (monthsBox.clientWidth - active.offsetWidth) / 2;
+      };
+      // При старте — в кадре после загрузки, чтобы не запускать компоновку всей страницы из скрипта
+      if (planReady) centerMonth(); else requestAnimationFrame(centerMonth);
       plan.querySelectorAll('.postcard__chip').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.value === state.who || btn.dataset.value === state.what)));
 
       const year = m + 1 >= dM ? dY : dY + 1;
@@ -428,7 +471,9 @@
       sendLink.href = telegramHref(`${TELEGRAM_CHAT}?text=${encodeURIComponent(text)}`);
       if (isMobile) sendLink.removeAttribute('target');
     };
+    let planReady = false;
     render();
+    planReady = true;
 
   }
 
@@ -595,11 +640,11 @@
         + MONTHS.map((m, i) => `<tr><td>${m}</td><td>${fmt(DALAT.t[i], 1)}</td><td>${fmt(c.t[i], 1)}</td></tr>`).join(''));
     };
 
-    const render = () => {
+    const render = (draw = true) => {
       const name = CITIES[cityKey].name;
       climateBox.querySelector('[data-climate-home-name]').textContent = name;
       climateBox.querySelector('[data-climate-legend-home]').textContent = name;
-      drawChart();
+      if (draw) drawChart();
       loadNow();
     };
     select.addEventListener('change', () => {
@@ -613,7 +658,8 @@
       lastW = plot.clientWidth;
       drawChart();
     }).observe(plot);
-    render();
+    // График при старте рисует ResizeObserver (после компоновки), чтобы не читать ширину синхронно
+    render(false);
   }
 
   /* ---------- Подсветка карточек за курсором ---------- */
