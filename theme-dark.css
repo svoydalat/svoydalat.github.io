@@ -142,3 +142,7 @@ html[data-theme="dark"] .mhead ~ .tabbar,
 html[data-theme="dark"] body:has(#map) .tabbar { background: var(--paper); }
 /* Кнопка «Заказать пакет»: при наведении не темнеет до коричневого */
 html[data-theme="dark"] .price-card--hit .price-card__btn:hover { background: #F5C85A; }
+
+/* Карта: юридический футер списка (guard.css задаёт постоянный тёмный цвет) */
+html[data-theme="dark"] .list__legal .legal { color: var(--ink-soft); }
+html[data-theme="dark"] .list__legal .legal__link:hover { color: var(--ink); }

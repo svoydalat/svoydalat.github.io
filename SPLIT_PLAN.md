@@ -6,7 +6,7 @@
 Проверить весь сайт от и до и найти ошибки JS и консоли, фризы, битые ссылки, поломки вёрстки (телефон и ПК, светлая и тёмная темы), проблемы service worker и офлайна, Mini App и форм. Всё найденное исправить.
 
 ## Контекст
-- Сайт статический: GitHub Pages `svoydalat/svoydalat.github.io`, живой адрес `https://svoydalat.github.io/`. Сейчас `sw.js:6` = `svoy-dalat-v69`, последний коммит `a3ad5d3`.
+- Сайт статический: GitHub Pages `svoydalat/svoydalat.github.io`, живой адрес `https://svoydalat.github.io/`. Сейчас `sw.js:6` = `svoy-dalat-v70`, последний коммит `a3ad5d3`.
 - Страницы: `index.html`, `map.html`, `podbor.html`, `oferta.html`, `privacy.html`, `soglasie.html`, `realty.html` (переадресация), `offline.html`, `eng.html`. Mini App: `tg-map/index.html` + `tg-app.js` + `tg-map.css`.
 - Данные мест: `places.js` (общий для сайта и Mini App), маршруты: `routes.js`.
 - Тёмная тема: `theme.js` ставит `<html data-theme>`, а `theme-dark.css` перекрывает цвета. Подложка карты в тёмной теме остаётся светлой, поэтому цвета на карте задаются числами, не переменными (так исправлено в `962777f`).
@@ -52,7 +52,7 @@
 
   Записать задачи длиннее 50 мс с причиной. Модель: **opus**.
 - [x] **4. Исправить главную и общие скрипты.** По `AUDIT_BUGS.md`: `index.html`, `script.js`, `style.css`, `theme-dark.css`, `theme.js`. Проверка: повторить воспроизведение каждого бага, консоль чистая на 375 и 1280 px в обеих темах. Модель: **sonnet**.
-- [ ] **5. Исправить карту и Mini App.** По `AUDIT_BUGS.md`: `map.js`, `map.css`, `places.js`, `routes.js`, `tg-map/*`. Проверка: сценарий из шага 3 без задач длиннее 50 мс, `tg-map/` открывается, места совпадают с сайтом, ссылки Google Maps открывают точку. Модель: **sonnet**.
+- [x] **5. Исправить карту и Mini App.** По `AUDIT_BUGS.md`: `map.js`, `map.css`, `places.js`, `routes.js`, `tg-map/*`. Проверка: сценарий из шага 3 без задач длиннее 50 мс, `tg-map/` открывается, места совпадают с сайтом, ссылки Google Maps открывают точку. Модель: **sonnet**.
 - [ ] **6. Service worker, офлайн, обновление.** Сценарии:
   - первая установка;
   - обновление версии с плашкой «Обновить», без бесконечной перезагрузки и с одним `controllerchange`;
@@ -78,4 +78,4 @@
 - Не создавать файлы вне `C:\AI_Projects`; ненужное — в `C:\AI_Projects\_Заметки`.
 
 ## Статус
-Следующий шаг: **5**.
+Следующий шаг: **6**.

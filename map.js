@@ -510,15 +510,20 @@
   };
 
   // Поиск по местам: список и маркеры на карте сужаются вместе
+  let searchTimer = 0;
   $('#place-search').addEventListener('input', (e) => {
     query = fold(e.target.value.trim());
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 120);
+  });
+  const runSearch = () => {
     applyFilter();
     if (currentId && !visiblePlaces().some((p) => p.id === currentId)) closePlace();
     if (query) {
       const found = visiblePlaces();
       if (found.length) map.flyToBounds(L.latLngBounds(found.map((p) => p.pos)), { padding: [60, 60], maxZoom: 15, duration: reduceMotion ? 0 : 0.7 });
     }
-  });
+  };
 
   $('#near-toggle').addEventListener('click', (e) => {
     sortNear = !sortNear;
@@ -791,7 +796,8 @@
     const pt = map.project(p.pos, z).add([dx, dy]);
     const target = map.unproject(pt, z);
     if (reduceMotion) map.setView(target, z, { animate: false });
-    else map.flyTo(target, z, { duration: 1.1 });
+    else if (Math.abs(map.getZoom() - z) < 0.01) map.panTo(target, { duration: 0.4 }); // тот же масштаб: короткий сдвиг без пересборки слоёв на каждом кадре
+    else map.flyTo(target, z, { duration: 0.6 });
   };
 
   function openPlace(id, { fly = true, updateHash = true } = {}) {

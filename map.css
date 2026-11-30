@@ -89,7 +89,7 @@ svg { display: block; }
 }
 .back:hover { background: var(--pine-700); }
 .back svg { width: 18px; height: 18px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 44px; min-height: 44px; }
 .brand__logo {
   display: grid; place-items: center; flex: none;
   width: 40px; height: 40px; border-radius: 50%;
@@ -638,7 +638,6 @@ body.route-open .mobile-bar, body.route-open .fav-bar { display: none; }
   .tabbar svg { width: 1.4rem; height: 1.4rem; }
   .tabbar a[aria-current="page"] { color: var(--pt-800, var(--pine-800)); background: rgb(30 59 48 / 0.09); }
   .tabbar a:active { transform: scale(0.94); }
-  .tabbar__tg { color: #1B8AC0 !important; }
   /* Всё, что стояло у нижнего края, поднимается над панелью */
   .mobile-bar { bottom: calc(var(--tabbar-h) + 10px); }
   .fav-bar { bottom: calc(var(--tabbar-h) + 68px); }
@@ -651,6 +650,6 @@ body.route-open .mobile-bar, body.route-open .fav-bar { display: none; }
 @media (prefers-reduced-motion: reduce) { .tabbar a:active { transform: none; } }
 
 /* Ссылка на Telegram-канал в шапке списка (видна, когда канал задан в analytics.js) */
-.list__channel { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 14px; font-weight: 600; color: var(--pt-700, var(--pine-700)); text-decoration: underline; text-decoration-color: rgb(22 37 31 / 0.25); text-underline-offset: 3px; }
+.list__channel { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 -4px; font-size: 14px; font-weight: 600; color: var(--pt-700, var(--pine-700)); text-decoration: underline; text-decoration-color: rgb(22 37 31 / 0.25); text-underline-offset: 3px; }
 .list__channel svg { width: 16px; height: 16px; flex: none; color: #2AABEE; }
 .list__channel[hidden] { display: none; }
