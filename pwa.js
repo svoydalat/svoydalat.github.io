@@ -10,7 +10,7 @@
 
   /* ---------- Плашка «Доступна новая версия» ---------- */
   let updateAsked = false; // человек нажал «Обновить»
-  const offerUpdate = (worker) => {
+  const offerUpdate = (reg) => {
     if (document.querySelector('.update-bar')) return;
     const box = document.createElement('div');
     box.className = 'update-bar';
@@ -21,7 +21,10 @@
     box.querySelector('.update-bar__go').addEventListener('click', () => {
       updateAsked = true;
       box.querySelector('.update-bar__go').textContent = 'Обновляю…';
-      worker.postMessage({ type: 'SKIP_WAITING' }); // новая версия включается, страница перезагрузится сама
+      // Берём ожидающую версию в момент нажатия: пока плашка висела, могла выйти ещё более новая,
+      // а прежняя — уже включиться из другой вкладки (тогда ждать нечего, просто перезагружаем)
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); // новая версия включается, страница перезагрузится сама
+      else location.reload();
     });
     box.querySelector('.update-bar__later').addEventListener('click', () => box.remove());
     document.body.appendChild(box);
@@ -32,24 +35,33 @@
     const hadController = Boolean(navigator.serviceWorker.controller);
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading || !(hadController || updateAsked)) return;
+      if (reloading) return;
+      if (!(hadController || updateAsked)) {
+        // Страница открылась без старой версии и уже свежая: перезагрузка не нужна, плашка — тоже
+        const shown = document.querySelector('.update-bar');
+        if (shown) shown.remove();
+        return;
+      }
       reloading = true;
       location.reload();
     });
 
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').then((reg) => {
-        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg);
         reg.addEventListener('updatefound', () => {
           const next = reg.installing;
           if (!next) return;
           next.addEventListener('statechange', () => {
-            if (next.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(next);
+            if (next.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(reg);
           });
         });
-        // Браузер сам проверяет новую версию редко: спрашиваем при возвращении в приложение и раз в час
-        const check = () => reg.update().catch(() => {});
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+        // Браузер сам проверяет новую версию редко: спрашиваем при возвращении в приложение (не чаще раза в 5 минут) и раз в час
+        let lastCheck = Date.now();
+        const check = () => { lastCheck = Date.now(); reg.update().catch(() => {}); };
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && Date.now() - lastCheck > 5 * 60 * 1000) check();
+        });
         setInterval(check, 60 * 60 * 1000);
       }).catch((err) => console.warn('Офлайн-режим недоступен', err));
     });

@@ -1,15 +1,14 @@
 /* =========================================================
-   Свой в Далате — service worker: сайт, карта и каталог жилья открываются без интернета.
+   Свой в Далате — service worker: сайт и карта открываются без интернета.
    После изменения файлов сайта увеличьте номер версии в VERSION.
    CRM (/crm/) живёт отдельно, у неё свой service worker — здесь она не обрабатывается.
    ========================================================= */
-const VERSION = 'svoy-dalat-v70';
+const VERSION = 'svoy-dalat-v71';
 const SHELL = `${VERSION}-shell`;
 const TILES = 'svoy-dalat-tiles'; // без версии: при обновлении сайта плитки карты не стираются
-const PHOTOS = `${VERSION}-photos`;
 const NETWORK_TIMEOUT_MS = 3000; // дольше ждать сеть не стоим: на слабом интернете открываем сохранённую копию
-const MAX_PHOTOS = 150; // фото каталога: храним недавно открытые, снятые с публикации объекты не копятся
 const MAX_TILES = 400; // тайлы OpenStreetMap: храним только то, что человек сам открывал, без массовой загрузки
+const TRIM_DELAY_MS = 5000; // лишние плитки чистим не на каждую новую, а раз в несколько секунд
 
 // Всё, без чего страницы не откроются
 const PRECACHE = [
@@ -43,39 +42,76 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
+// Плитки, сохранённые до v71 «непрозрачными» (без CORS): браузер считает каждую за ~7 МБ квоты,
+// а ответ с ошибкой в них не отличить от картинки. Удаляем их и лишнее сверх MAX_TILES.
+const cleanTiles = async () => {
+  const cache = await caches.open(TILES);
+  const keys = await cache.keys();
+  await Promise.all(keys.map(async (key) => {
+    const res = await cache.match(key);
+    if (!res || !res.ok) await cache.delete(key);
+  }));
+  await trimCache(TILES, MAX_TILES);
+};
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('svoy-dalat-') && k !== TILES && !k.startsWith(`${VERSION}-`)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+  cleanTiles().catch(() => {}); // не в waitUntil: страницы не ждут, пока перебираются плитки
 });
 
+// Удаляет самые старые записи (порядок ключей — порядок сохранения)
 const trimCache = async (name, max) => {
   const cache = await caches.open(name);
   const keys = await cache.keys();
   if (keys.length > max) await Promise.all(keys.slice(0, keys.length - max).map((k) => cache.delete(k)));
 };
+const trimTimers = {};
+const scheduleTrim = (name, max) => {
+  if (trimTimers[name]) return;
+  trimTimers[name] = setTimeout(() => { trimTimers[name] = 0; trimCache(name, max).catch(() => {}); }, TRIM_DELAY_MS);
+};
+
+// Ключ в кэше — адрес без ?параметров: map.html?place=… и index.html?daypart=… — одна и та же страница,
+// без этого каждая ссылка с меткой сохранялась бы отдельной копией
+const cacheKey = (request) => {
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  return url.href;
+};
 
 // Сначала сеть, но не дольше 3 секунд: потом — сохранённая копия (она же без интернета)
 const networkFirst = async (request, fallbackUrl) => {
   const cache = await caches.open(SHELL);
-  const saved = async () => (await cache.match(request, { ignoreSearch: true })) || (fallbackUrl && await cache.match(fallbackUrl)) || null;
+  const key = cacheKey(request);
+  const navigate = request.mode === 'navigate';
   // no-cache: сверяемся с сервером (по ETag), иначе браузер до 10 минут отдаёт старый файл из своего HTTP-кэша
   // Запрос навигации нельзя пересобрать с параметрами — для страниц берём её адрес
-  const network = fetch(request.mode === 'navigate' ? request.url : request, { cache: 'no-cache' }).then((response) => {
-    if (response && response.ok) cache.put(request, response.clone());
+  const network = fetch(navigate ? request.url : request, { cache: 'no-cache' }).then((response) => {
+    // Сервер переадресовал (/tg-map → /tg-map/): страницу с такой пометкой браузер не открывает — передаём переадресацию ему
+    if (navigate && response.redirected) return Response.redirect(response.url, 302);
+    if (response.ok) cache.put(key, response.clone()).catch(() => {});
     return response;
   });
   network.catch(() => {}); // если сеть ответит с ошибкой после таймера, это уже никому не нужно
   const timer = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_TIMEOUT_MS));
-  try {
-    const response = await Promise.race([network, timer]);
-    if (response && response.ok) return response;
-    // Сервер ответил ошибкой (5xx, 404) — лучше сохранённая копия, чем страница ошибки
-    if (response) return (await saved()) || response;
-  } catch (err) { /* сети нет — берём копию */ }
-  return (await saved()) || network.catch(() => Response.error());
+  let response = null;
+  try { response = await Promise.race([network, timer]); } catch (err) { /* сети нет — берём копию */ }
+  if (response) {
+    if (response.status < 400) return response;
+    // Сервер ответил ошибкой (5xx, 404): есть сохранённая копия — она, нет — честная страница ошибки сервера, а не «Нет связи»
+    return (await cache.match(key)) || response;
+  }
+  const saved = await cache.match(key);
+  if (saved) return saved;
+  // Копии нет: ждём сеть дальше (медленный интернет — не повод показывать «Нет связи»), без сети — offline.html
+  try { return await network; } catch (err) {
+    return (fallbackUrl && await cache.match(fallbackUrl)) || Response.error();
+  }
 };
 
 // Сразу из кэша, в фоне обновляем: следующий заход уже со свежей версией
@@ -83,31 +119,26 @@ const staleWhileRevalidate = async (request, cacheName) => {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   const network = fetch(request).then((response) => {
-    if (response && (response.ok || response.type === 'opaque')) cache.put(request, response.clone());
+    if (response.ok && response.status === 200) cache.put(request, response.clone()).catch(() => {});
     return response;
-  }).catch(() => cached);
-  return cached || network;
+  });
+  if (cached) { network.catch(() => {}); return cached; }
+  return network.catch(() => Response.error());
 };
 
-// Фото каталога: из кэша сразу, свежее подтягиваем в фоне; в кэше держим только последние MAX_PHOTOS
-const photoCache = async (request) => {
-  const cache = await caches.open(PHOTOS);
-  const cached = await cache.match(request);
-  const network = fetch(request).then((response) => {
-    if (response && response.ok) cache.put(request, response.clone()).then(() => trimCache(PHOTOS, MAX_PHOTOS));
-    return response;
-  }).catch(() => cached || Response.error());
-  return cached || network;
-};
-
+// Плитки: из кэша, иначе из сети. Запрос с CORS (OpenStreetMap его разрешает) — виден настоящий статус,
+// поэтому в кэш попадают только удачные ответы, а не заглушки ошибок «навсегда»
 const cacheFirstTile = async (request) => {
   const cache = await caches.open(TILES);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request.url);
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response && (response.ok || response.type === 'opaque')) {
-    cache.put(request, response.clone()).then(() => trimCache(TILES, MAX_TILES));
+  let response;
+  try {
+    response = await fetch(new Request(request, { mode: 'cors', credentials: 'omit' }));
+  } catch (err) {
+    return fetch(request); // CORS не прошёл (или нет сети) — как обычно, без сохранения
   }
+  if (response.ok) cache.put(request.url, response.clone()).then(() => scheduleTrim(TILES, MAX_TILES)).catch(() => {});
   return response;
 };
 

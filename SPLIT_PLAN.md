@@ -6,13 +6,13 @@
 Проверить весь сайт от и до и найти ошибки JS и консоли, фризы, битые ссылки, поломки вёрстки (телефон и ПК, светлая и тёмная темы), проблемы service worker и офлайна, Mini App и форм. Всё найденное исправить.
 
 ## Контекст
-- Сайт статический: GitHub Pages `svoydalat/svoydalat.github.io`, живой адрес `https://svoydalat.github.io/`. Сейчас `sw.js:6` = `svoy-dalat-v70`, последний коммит `a3ad5d3`.
+- Сайт статический: GitHub Pages `svoydalat/svoydalat.github.io`, живой адрес `https://svoydalat.github.io/`. Сейчас `sw.js:6` = `svoy-dalat-v71`, последний коммит `a3ad5d3`.
 - Страницы: `index.html`, `map.html`, `podbor.html`, `oferta.html`, `privacy.html`, `soglasie.html`, `realty.html` (переадресация), `offline.html`, `eng.html`. Mini App: `tg-map/index.html` + `tg-app.js` + `tg-map.css`.
 - Данные мест: `places.js` (общий для сайта и Mini App), маршруты: `routes.js`.
 - Тёмная тема: `theme.js` ставит `<html data-theme>`, а `theme-dark.css` перекрывает цвета. Подложка карты в тёмной теме остаётся светлой, поэтому цвета на карте задаются числами, не переменными (так исправлено в `962777f`).
 - Кэш плиток `svoy-dalat-tiles` не привязан к версии (`a3ad5d3`). Остальные кэши при обновлении удаляются.
 - Фаза суток: `?daypart=morning|day|evening|night`.
-- Превью: `.claude/launch.json` → `site` (python http.server 8765). Если service worker отдаёт старые файлы, в консоли выполнить: `for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); location.reload()`.
+- Превью: `.claude/launch.json` → `site` (python http.server 8765). Если service worker отдаёт старые файлы, в консоли выполнить: `for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); location.reload()`. В панели превью после `unregister()` страница с `pwa.js` может воскресить удалённую регистрацию (воркер «активен», кэшей нет, даже после ожидания на `offline.html`) — чистую установку проверять сменой `VERSION` (AUDIT_BUGS S12).
 - Проверки по возрастанию цены: `node --check файл.js`, затем точечно в превью (`resize_window` mobile/desktop + `colorScheme`), затем `read_console_messages`/`read_network_requests`.
 - Найденные баги записывать в `AUDIT_BUGS.md` в корне сайта: id, страница, шаги воспроизведения, причина `файл:строка`, статус. Шаги 4–7 исправляют по этому списку.
 - После каждого шага с правками поднимать `VERSION` в `sw.js:6`. Коммит и пуш только после «да» пользователя. В `git add` не включать `tools/` и `img/live/`.
@@ -53,7 +53,7 @@
   Записать задачи длиннее 50 мс с причиной. Модель: **opus**.
 - [x] **4. Исправить главную и общие скрипты.** По `AUDIT_BUGS.md`: `index.html`, `script.js`, `style.css`, `theme-dark.css`, `theme.js`. Проверка: повторить воспроизведение каждого бага, консоль чистая на 375 и 1280 px в обеих темах. Модель: **sonnet**.
 - [x] **5. Исправить карту и Mini App.** По `AUDIT_BUGS.md`: `map.js`, `map.css`, `places.js`, `routes.js`, `tg-map/*`. Проверка: сценарий из шага 3 без задач длиннее 50 мс, `tg-map/` открывается, места совпадают с сайтом, ссылки Google Maps открывают точку. Модель: **sonnet**.
-- [ ] **6. Service worker, офлайн, обновление.** Сценарии:
+- [x] **6. Service worker, офлайн, обновление.** Сценарии:
   - первая установка;
   - обновление версии с плашкой «Обновить», без бесконечной перезагрузки и с одним `controllerchange`;
   - офлайн через `navigator.serviceWorker` и `offline.html`: страницы и плитки из кэша;
@@ -78,4 +78,4 @@
 - Не создавать файлы вне `C:\AI_Projects`; ненужное — в `C:\AI_Projects\_Заметки`.
 
 ## Статус
-Следующий шаг: **6**.
+Следующий шаг: **7**.
