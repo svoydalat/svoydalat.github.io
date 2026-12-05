@@ -202,7 +202,8 @@
   const TILE_SOURCES = [
     { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>' },
-    { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxZoom: 19,
+    // У Esri по Далату детальные плитки только до 17, дальше — заглушка «Map data not yet available»: увеличиваем 17-й
+    { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxZoom: 18, maxNativeZoom: 17,
       attribution: 'Tiles &copy; Esri' }
   ];
   const tileStat = { source: 0, loaded: 0, errors: 0 };
@@ -221,7 +222,8 @@
       const j = TILE_SOURCES.findIndex((_, k) => !tried.has(k));
       if (j >= 0 && tileStat.loaded === 0) useTiles(j);
     };
-    const layer = L.tileLayer(src.url, { maxZoom: src.maxZoom, attribution: src.attribution }).addTo(map);
+    map.setMaxZoom(src.maxZoom); // выше предела подложки карта осталась бы пустой
+    const layer = L.tileLayer(src.url, { maxZoom: src.maxZoom, maxNativeZoom: src.maxNativeZoom || src.maxZoom, attribution: src.attribution }).addTo(map);
     tileLayer = layer;
     layer.on('tileload', () => {
       if (tileLayer !== layer) return; // запоздалый ответ от уже снятой подложки
