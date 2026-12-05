@@ -6,8 +6,7 @@
   <title>Hợp tác: khách thuê dài hạn người Nga ở Đà Lạt — Svoy v Dalate</title>
   <meta name="description" content="Dành cho chủ nhà và đối tác ở Đà Lạt: tôi giới thiệu khách thuê dài hạn người Nga. Miễn phí cho chủ nhà. Liên hệ qua Zalo.">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-  <meta name="theme-color" content="#F5F2EB">
-  <script>try{var t=localStorage.getItem('svoy:theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t</script>
+  <meta name="theme-color" content="#FBF7EF">
   <link rel="canonical" href="https://svoydalat.github.io/hop-tac.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
@@ -16,159 +15,229 @@
   <meta property="og:description" content="Tôi giới thiệu khách thuê dài hạn người Nga cho chủ nhà ở Đà Lạt. Miễn phí cho chủ nhà.">
   <meta property="og:image" content="https://svoydalat.github.io/img/og-image.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E3B30'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="fonts.css">
+  <link rel="preload" href="img/dmitry.webp" as="image">
   <style>
-    /* Страница для вьетнамских хозяев жилья и партнёров. Текст — системным шрифтом:
-       в Onest нет вьетнамских букв; заголовки — Cormorant Garamond (есть набор vietnamese) */
+    /* Страница для вьетнамских хозяев жилья. Стили только здесь — русские страницы не затрагиваются.
+       Шрифт системный (Roboto на Android, SF на iPhone): вьетнамские буквы есть, запросов к Google нет.
+       Цвета со смыслом: зелёный — выгоды хозяина, лиловый — шаги, синий Zalo — только кнопки связи. */
     :root {
-      --paper: #F5F2EB; --paper-deep: #E9E5D9; --card: #FFFEFC;
-      --ink: #16251F; --ink-soft: #46564D; --line: rgb(22 37 31 / 0.1);
-      --pine: #1E3B30; --pine-soft: #4E7A61; --sunflower: #F0B62A; --sunflower-soft: #FAE7B8;
-      --zalo: #0068FF;
-    }
-    :root[data-theme="dark"] {
-      --paper: #13231D; --paper-deep: #1B2D25; --card: #20342B;
-      --ink: #F3F1E8; --ink-soft: #B8C4BA; --line: rgb(255 255 255 / 0.12);
-      --pine: #0F1E18; --pine-soft: #90B99C; --sunflower-soft: #3A3018;
+      --bg: #FBF7EF; --card: #FFFFFF; --ink: #17261F; --ink-soft: #4A5A51;
+      --pine: #2F6B4F; --pine-deep: #1E3B30; --pine-soft: #E5F0E8;
+      --lilac: #6A5FB5; --lilac-soft: #EEEBFA;
+      --zalo: #0068FF; --zalo-deep: #0053CC;
+      --shadow: 0 10px 30px -18px rgb(23 38 31 / 0.45);
     }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0; background: var(--paper); color: var(--ink);
-      font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }
     a { color: inherit; }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
-    .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 22px/1 'Cormorant Garamond', Georgia, serif; }
-    .brand__logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--pine); color: #FAE7B8; }
-    .brand__logo svg { width: 20px; height: 20px; }
-    .lang { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; padding: 0 16px; border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--line); }
-    .lang:hover { color: var(--ink); }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+    :focus-visible { outline: 3px solid var(--zalo); outline-offset: 3px; }
 
-    .hero { padding: 32px 0 40px; }
-    .kicker { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine-soft); }
-    h1, h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; line-height: 1.08; margin: 0; }
-    h1 { font-size: clamp(2.1rem, 7vw, 3.3rem); }
-    h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
-    .lead { margin: 18px 0 0; font-size: 19px; color: var(--ink-soft); max-width: 40em; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 9999px; font-weight: 700; font-size: 17px; text-decoration: none; }
-    .btn svg { width: 22px; height: 22px; }
-    .btn--zalo { background: var(--zalo); color: #fff; }
-    .btn--zalo:hover { background: #0056D6; }
-    .btn--ghost { box-shadow: inset 0 0 0 1.5px var(--line); }
-    .btn--ghost:hover { background: rgb(127 127 127 / 0.08); }
-    .phone { margin: 12px 0 0; font-size: 15px; color: var(--ink-soft); }
+    /* ---------- Шапка с холмами и соснами ---------- */
+    .hero { position: relative; overflow: hidden; padding: 12px 0 32px; background: linear-gradient(180deg, #E9F2EC 0%, var(--bg) 78%); }
+    .hero__hills { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 150px; pointer-events: none; }
+    .hero .wrap { position: relative; }
+    .topbar { display: flex; justify-content: flex-end; }
+    .lang { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 9999px; background: rgb(255 255 255 / 0.75); font-size: 14px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+    .me { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 26px; }
+    .me__photo { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 5px solid #fff; box-shadow: var(--shadow); background: var(--pine-soft); }
+    .me__name { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: var(--pine-deep); }
+    .me__role { margin: 0; font-size: 14px; color: var(--ink-soft); }
+    h1 { margin: 20px 0 0; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.18; font-weight: 800; letter-spacing: -0.01em; text-align: center; }
+    h1 .free { color: var(--pine); white-space: nowrap; }
+    .hero__lead { margin: 12px auto 0; max-width: 34em; text-align: center; color: var(--ink-soft); }
+    .hero__lead b { color: var(--ink); }
+    .cta { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 22px; }
 
-    section { padding: 36px 0; border-top: 1px solid var(--line); }
-    .cards { display: grid; gap: 12px; margin-top: 20px; }
-    @media (min-width: 700px) { .cards--2 { grid-template-columns: 1fr 1fr; } .cards--3 { grid-template-columns: repeat(3, 1fr); } }
-    .card { padding: 18px 20px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-    .card b { display: block; font-size: 18px; margin-bottom: 4px; }
-    .card p { margin: 0; color: var(--ink-soft); }
-    a.card { display: block; text-decoration: none; }
-    a.card:hover { box-shadow: inset 0 0 0 1.5px var(--pine-soft); }
-    .card__go { display: inline-block; margin-top: 10px; font-weight: 700; color: var(--pine-soft); }
+    .btn-zalo { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 420px; min-height: 58px; padding: 0 20px; border-radius: 18px; background: var(--zalo); color: #fff; font-size: 18px; font-weight: 800; text-decoration: none; box-shadow: 0 14px 28px -14px rgb(0 104 255 / 0.8); }
+    .btn-zalo:hover { background: var(--zalo-deep); }
+    .btn-zalo svg { width: 26px; height: 26px; flex: none; }
+    .btn-zalo small { font-size: 16px; font-weight: 600; opacity: 0.92; }
+    .link-tg { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+    .link-tg svg { width: 18px; height: 18px; color: #229ED9; }
 
-    .steps { list-style: none; margin: 20px 0 0; padding: 0; counter-reset: s; display: grid; gap: 12px; }
-    .steps li { position: relative; padding: 16px 18px 16px 64px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); counter-increment: s; }
-    .steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sunflower); color: #16251F; font-weight: 800; }
-    .free { padding: 22px 24px; border-radius: 24px; background: var(--sunflower-soft); }
-    .free h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); }
-    .free p { margin: 10px 0 0; }
-    .list { margin: 16px 0 0; padding-left: 22px; }
-    .list li { margin: 6px 0; }
-    .translate { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
-    .note { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
-    footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 15px; }
-    footer p { margin: 4px 0; }
-    :focus-visible { outline: 2px solid var(--pine-soft); outline-offset: 3px; }
+    /* ---------- Разделы ---------- */
+    section { padding: 30px 0; }
+    h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(1.45rem, 6vw, 1.9rem); line-height: 1.2; font-weight: 800; }
+    h2 .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+    h3 { margin: 26px 0 0; font-size: 1.15rem; font-weight: 700; }
+    .sub { margin: 6px 0 0; color: var(--ink-soft); }
+
+    /* Выгоды — зелёный */
+    .benefits h2 .dot { background: var(--pine); }
+    .cards { display: grid; gap: 12px; margin-top: 18px; }
+    .benefit { display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: start; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); border-left: 5px solid var(--pine); }
+    .benefit__ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--pine-soft); color: var(--pine); }
+    .benefit__ico svg { width: 26px; height: 26px; }
+    .benefit b { color: var(--ink); }
+    .benefit > div > b { display: block; font-size: 18px; line-height: 1.3; color: var(--pine-deep); }
+    .benefit p { margin: 4px 0 0; color: var(--ink-soft); font-size: 16px; }
+    .benefit--main { background: var(--pine-soft); }
+    .benefit--main .benefit__ico { background: #fff; }
+
+    /* Шаги — лиловый */
+    .steps-sec h2 .dot { background: var(--lilac); }
+    .steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+    .steps li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); counter-increment: s; }
+    .steps li::before { content: counter(s); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--lilac-soft); color: var(--lilac); font-size: 26px; font-weight: 800; }
+    .steps-sec h3 { color: var(--lilac); }
+    .needs { margin: 12px 0 0; padding: 16px 18px 16px 40px; border-radius: 20px; background: var(--lilac-soft); }
+    .needs li { margin: 6px 0; }
+    .needs li::marker { color: var(--lilac); }
+
+    /* Обо мне */
+    .about { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; margin-top: 18px; padding: 18px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+    .about img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
+    .about p { margin: 0; font-size: 16px; color: var(--ink-soft); }
+    .about p + p { margin-top: 8px; }
+    .about strong { color: var(--ink); }
+    .fact { display: flex; gap: 10px; margin: 12px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--pine-soft); color: var(--pine-deep); font-weight: 600; font-size: 16px; }
+    .fact svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+
+    /* Контакты */
+    .contact { padding: 26px 18px; border-radius: 26px; background: var(--pine-deep); color: #fff; text-align: center; }
+    .contact h2 { justify-content: center; color: #fff; }
+    .contact p { margin: 8px 0 18px; color: rgb(255 255 255 / 0.85); }
+    .contact .btn-zalo { margin: 0 auto; }
+    .contact .link-tg { color: rgb(255 255 255 / 0.88); margin-top: 8px; }
+
+    /* Что видят гости */
+    .site-cards { display: grid; gap: 10px; margin-top: 14px; }
+    .site-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-decoration: none; }
+    .site-card b { display: block; }
+    .site-card span span { display: block; font-size: 14px; color: var(--ink-soft); }
+    .site-card i { font-style: normal; font-weight: 800; color: var(--pine); }
+    .translate { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-weight: 700; color: var(--pine); }
+    .note { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+    footer { padding: 16px 0 40px; text-align: center; font-size: 14px; color: var(--ink-soft); }
+    footer p { margin: 0; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (min-width: 640px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .benefit { grid-template-columns: 1fr; border-left: 0; border-top: 5px solid var(--pine); }
+      .site-cards { grid-template-columns: repeat(3, 1fr); }
+      .about { grid-template-columns: 120px 1fr; }
+      .about img { width: 120px; height: 120px; }
+    }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="index.html" aria-label="Svoy v Dalate — trang chính (tiếng Nga)">
-        <span class="brand__logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 7.6 9h2.5l-3.6 5.4h3.1L6 20h12l-3.6-5.6h3.1L13.9 9h2.5z"/><path d="M12 20v2"/></svg></span>
-        Svoy v Dalate
-      </a>
-      <a class="lang" href="index.html" lang="ru">Русский</a>
-    </header>
-
-    <main>
-      <div class="hero">
-        <p class="kicker">Dành cho chủ nhà và đối tác</p>
-        <h1>Khách thuê dài hạn người Nga cho nhà của bạn ở Đà Lạt</h1>
-        <p class="lead">Xin chào! Tôi là Dmitry (Dima), người Nga đang sống ở Đà Lạt. Tôi giúp người Nga chuẩn bị chuyển đến Đà Lạt: tư vấn, tìm nhà thuê dài hạn, hướng dẫn những ngày đầu tiên. Tôi đang tìm chủ nhà uy tín để giới thiệu nhà cho khách của mình.</p>
-        <div class="cta">
-          <a class="btn btn--zalo" href="https://zalo.me/0339773756" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.4-4.4A8.5 8.5 0 1 1 21 12z"/></svg>
-            Nhắn Zalo
-          </a>
-          <a class="btn btn--ghost" href="https://t.me/razumovdimka" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="4.3 5.15 14 14" aria-hidden="true"><path fill="currentColor" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-            Telegram
-          </a>
-        </div>
-        <p class="phone">Zalo: <a href="tel:+84339773756">0339&nbsp;773&nbsp;756</a></p>
+<body class="partner">
+  <header class="hero">
+    <!-- Силуэт холмов и сосен Далата -->
+    <svg class="hero__hills" viewBox="0 0 360 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path fill="#CFE2D6" d="M0 70c40-22 80-30 120-18s70 18 110 2 80-24 130-6v102H0z"/>
+      <path fill="#B5D2C0" opacity=".7" d="M0 96c50-16 100-18 150-6s90 10 130-4 60-10 80-4v68H0z"/>
+      <g fill="#8DB69D">
+        <path d="M22 96 30 76l8 20h-5l6 12H17l6-12z"/>
+        <path d="M318 88l9-22 9 22h-5l7 13h-22l7-13z"/>
+        <path d="M296 98l7-17 7 17h-4l5 10h-16l5-10z"/>
+      </g>
+    </svg>
+    <div class="wrap">
+      <div class="topbar"><a class="lang" href="index.html" lang="ru">Русский</a></div>
+      <div class="me">
+        <img class="me__photo" src="img/dmitry.webp" width="640" height="800" alt="Dmitry (Dima)">
+        <p class="me__name">Dmitry (Dima)</p>
+        <p class="me__role">Người Nga sống ở Đà Lạt</p>
       </div>
+      <h1>Tôi giới thiệu khách thuê người Nga cho nhà của bạn — <span class="free">miễn phí</span></h1>
+      <p class="hero__lead">Khách thuê <b>dài hạn, từ 1 tháng</b>. Bạn <b>không trả phí hay hoa hồng</b>.</p>
+      <div class="cta">
+        <a class="btn-zalo" href="https://zalo.me/0339773756" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.4-4.4A8.5 8.5 0 1 1 21 12z"/></svg>
+          <span>Nhắn Zalo <small>0339&nbsp;773&nbsp;756</small></span>
+        </a>
+        <a class="link-tg" href="https://t.me/razumovdimka" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="4.3 5.15 14 14" aria-hidden="true"><path fill="currentColor" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          hoặc Telegram
+        </a>
+      </div>
+    </div>
+  </header>
 
-      <section aria-labelledby="who">
-        <h2 id="who">Khách của tôi là ai</h2>
-        <div class="cards cards--2">
-          <div class="card"><b>Thuê từ 1 tháng trở lên</b><p>Gia đình, người làm việc online, người nghỉ hưu từ Nga muốn sống ở Đà Lạt lâu dài.</p></div>
-          <div class="card"><b>Được chuẩn bị trước</b><p>Trước khi giới thiệu nhà, tôi giải thích cho khách về giá thuê, tiền điện nước, tiền cọc và quy định của nhà.</p></div>
-          <div class="card"><b>Hai bên hiểu nhau</b><p>Tôi giúp khách và chủ nhà hiểu nhau: trả lời câu hỏi và giải thích các điều kiện thuê cho khách bằng tiếng Nga.</p></div>
-          <div class="card"><b>Nhà phù hợp với khách</b><p>Tôi chỉ gửi cho khách những căn nhà phù hợp với ngân sách, khu vực và thời gian thuê mà họ cần.</p></div>
+  <main class="wrap">
+    <section class="benefits" aria-labelledby="loi-ich">
+      <h2 id="loi-ich"><span class="dot" aria-hidden="true"></span>Lợi ích cho bạn</h2>
+      <div class="cards">
+        <div class="benefit benefit--main">
+          <span class="benefit__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+          <div><b>Miễn phí cho chủ nhà</b><p>Không phí, không hoa hồng. Khách trả tiền thuê và tiền cọc <b>trực tiếp cho bạn</b>.</p></div>
         </div>
-      </section>
-
-      <section aria-labelledby="how">
-        <h2 id="how">Hợp tác như thế nào</h2>
-        <ol class="steps">
-          <li>Bạn nhắn Zalo cho tôi: địa chỉ, giá thuê theo tháng, ảnh hoặc video nhà.</li>
-          <li>Tôi xem và lưu thông tin vào danh sách nhà của mình.</li>
-          <li>Khi có khách phù hợp, tôi gửi thông tin nhà cho khách và báo cho bạn trước.</li>
-          <li>Khách liên hệ trực tiếp với bạn để xem nhà và ký hợp đồng thuê.</li>
-        </ol>
-      </section>
-
-      <section aria-labelledby="free">
-        <div class="free">
-          <h2 id="free">Miễn phí cho chủ nhà</h2>
-          <p>Tôi không thu phí hay hoa hồng từ chủ nhà. Khách trả tiền thuê và tiền cọc trực tiếp cho bạn.</p>
+        <div class="benefit">
+          <span class="benefit__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>
+          <div><b>Khách thuê dài hạn</b><p>Người Nga thuê <b>từ 1 tháng trở lên</b>: gia đình, người làm việc online, người nghỉ hưu.</p></div>
         </div>
-        <h2 style="margin-top:32px">Điều tôi cần ở chủ nhà</h2>
-        <ul class="list">
-          <li>Ảnh và video thật, đúng với hiện trạng của nhà.</li>
-          <li>Giá rõ ràng ngay từ đầu: tiền thuê, giá điện (đồng/kWh), nước, internet, tiền cọc.</li>
-          <li>Báo cho tôi khi nhà đã có người thuê.</li>
-          <li>Trả lời tin nhắn Zalo trong ngày.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="site">
-        <h2 id="site">Khách của tôi nhìn thấy gì</h2>
-        <p class="lead" style="font-size:17px">Trang web chính được viết bằng tiếng Nga. Dưới đây là các phần khách của tôi sử dụng (bấm để xem bản dịch tiếng Việt):</p>
-        <div class="cards cards--3">
-          <a class="card" href="https://svoydalat-github-io.translate.goog/?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><b>Trang chủ</b><p>Dịch vụ, giá, lời khuyên cho người mới đến Đà Lạt.</p><span class="card__go">Mở →</span></a>
-          <a class="card" href="https://svoydalat-github-io.translate.goog/map.html?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><b>Bản đồ Đà Lạt</b><p>33 địa điểm, các khu nên ở, lịch trình tham quan trong ngày.</p><span class="card__go">Mở →</span></a>
-          <a class="card" href="https://svoydalat-github-io.translate.goog/podbor.html?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><b>Tìm nhà</b><p>Phiếu yêu cầu của khách: ngân sách, ngày đến, khu vực.</p><span class="card__go">Mở →</span></a>
+        <div class="benefit">
+          <span class="benefit__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.4-4.4A8.5 8.5 0 1 1 21 12z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+          <div><b>Khách đã hiểu điều kiện</b><p>Trước khi giới thiệu, tôi giải thích cho khách <b>bằng tiếng Nga</b> về giá thuê, tiền điện nước, tiền cọc và quy định của nhà.</p></div>
         </div>
-        <div class="translate">
-          <a class="btn btn--ghost" href="https://svoydalat-github-io.translate.goog/?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer">Xem toàn bộ trang web bằng tiếng Việt</a>
-        </div>
-        <p class="note">Bản dịch tự động của Google Dịch, có thể chưa hoàn toàn chính xác.</p>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <footer>
-      <p><b>Dmitry (Dima)</b> — Svoy v Dalate</p>
-      <p>Zalo: <a href="https://zalo.me/0339773756" target="_blank" rel="noopener noreferrer">0339&nbsp;773&nbsp;756</a> · Telegram: <a href="https://t.me/razumovdimka" target="_blank" rel="noopener noreferrer">@razumovdimka</a></p>
-      <p><a href="index.html" lang="ru">Trang chính (tiếng Nga)</a></p>
-    </footer>
-  </div>
+    <section class="steps-sec" aria-labelledby="cach">
+      <h2 id="cach"><span class="dot" aria-hidden="true"></span>Cách hoạt động</h2>
+      <ol class="steps">
+        <li><span>Bạn nhắn Zalo cho tôi: <b>địa chỉ, giá thuê theo tháng, ảnh hoặc video nhà</b>.</span></li>
+        <li><span>Tôi xem và lưu thông tin vào danh sách nhà của mình.</span></li>
+        <li><span>Khi có khách phù hợp, tôi gửi thông tin nhà cho khách và <b>báo cho bạn trước</b>.</span></li>
+        <li><span>Khách liên hệ <b>trực tiếp với bạn</b> để xem nhà và ký hợp đồng thuê.</span></li>
+      </ol>
+      <h3>Điều tôi cần ở chủ nhà</h3>
+      <ul class="needs">
+        <li>Ảnh và video thật, đúng với hiện trạng của nhà.</li>
+        <li>Giá rõ ràng ngay từ đầu: tiền thuê, giá điện (đồng/kWh), nước, internet, tiền cọc.</li>
+        <li>Báo cho tôi khi nhà đã có người thuê.</li>
+        <li>Trả lời tin nhắn Zalo trong ngày.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="ve-minh">
+      <h2 id="ve-minh">Về mình</h2>
+      <div class="about">
+        <img src="img/dmitry.webp" width="640" height="800" loading="lazy" decoding="async" alt="">
+        <div>
+          <p><strong>Tôi là Dmitry (Dima)</strong>, người Nga đang sống ở Đà Lạt.</p>
+          <p>Tôi giúp người Nga chuẩn bị chuyển đến Đà Lạt: tư vấn, tìm nhà thuê dài hạn, hướng dẫn những ngày đầu tiên.</p>
+        </div>
+      </div>
+      <p class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Trước khi giới thiệu một khách sạn cho khách, tôi tự ở đó vài ngày.</p>
+    </section>
+
+    <section aria-labelledby="lien-he">
+      <div class="contact">
+        <h2 id="lien-he">Liên hệ với tôi</h2>
+        <p>Gửi cho tôi địa chỉ, giá thuê theo tháng và ảnh nhà qua Zalo.</p>
+        <a class="btn-zalo" href="https://zalo.me/0339773756" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.4-4.4A8.5 8.5 0 1 1 21 12z"/></svg>
+          <span>Nhắn Zalo <small>0339&nbsp;773&nbsp;756</small></span>
+        </a>
+        <a class="link-tg" href="https://t.me/razumovdimka" target="_blank" rel="noopener noreferrer">Telegram: @razumovdimka</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="site" style="padding-top:8px">
+      <h3 id="site" style="margin-top:0">Khách của tôi nhìn thấy gì</h3>
+      <p class="sub">Trang web chính được viết bằng tiếng Nga. Bấm để xem bản dịch tiếng Việt:</p>
+      <div class="site-cards">
+        <a class="site-card" href="https://svoydalat-github-io.translate.goog/?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><span><b>Trang chủ</b><span>Dịch vụ, giá, lời khuyên</span></span><i aria-hidden="true">→</i></a>
+        <a class="site-card" href="https://svoydalat-github-io.translate.goog/map.html?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><span><b>Bản đồ Đà Lạt</b><span>33 địa điểm, các khu nên ở</span></span><i aria-hidden="true">→</i></a>
+        <a class="site-card" href="https://svoydalat-github-io.translate.goog/podbor.html?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer"><span><b>Tìm nhà</b><span>Phiếu yêu cầu của khách</span></span><i aria-hidden="true">→</i></a>
+      </div>
+      <a class="translate" href="https://svoydalat-github-io.translate.goog/?_x_tr_sl=ru&amp;_x_tr_tl=vi&amp;_x_tr_hl=vi" target="_blank" rel="noopener noreferrer">Xem toàn bộ trang web bằng tiếng Việt →</a>
+      <p class="note">Bản dịch tự động của Google Dịch, có thể chưa hoàn toàn chính xác.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Dmitry (Dima) — Svoy v Dalate · <a href="index.html" lang="ru">Trang chính (tiếng Nga)</a></p>
+  </footer>
   <script src="analytics.js" defer></script>
 </body>
 </html>
