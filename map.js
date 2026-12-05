@@ -455,16 +455,18 @@
 
   const renderFilters = () => {
     const chips = [{ id: 'all', label: 'Все' }, ...CATEGORIES.map((c) => ({ id: c.id, label: c.label, color: c.color }))];
-    filtersEl.innerHTML = chips.map((c) =>
-      `<button type="button" class="chip" data-filter="${c.id}" aria-pressed="${c.id === activeFilter}"${c.color ? ` style="--c:${c.color}"` : ''}>` +
-      `${c.color ? `<span class="chip__dot" style="--c:${c.color}"></span>` : ''}${esc(c.label)}</button>`
-    ).join('') +
+    // Сначала функции карты (на телефоне «Маршруты» и «Районы» вынесены вниз, в .mobile-bar), потом категории
+    filtersEl.innerHTML =
       `<button type="button" class="chip chip--routes" id="routes-toggle" aria-pressed="${!!(routeId || routeListOpen)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 17c6 0 2-10 8-10"/></svg>Маршруты</button>` +
       `<button type="button" class="chip chip--now" id="now-toggle" aria-pressed="${nowMode}"><span id="now-label"></span></button>` +
       `<button type="button" class="chip chip--fav" data-filter="fav" aria-pressed="${activeFilter === 'fav'}">` +
       `${svg(ICONS.star, 'fill="currentColor"')}<span id="fav-chip-label"></span></button>` +
-      `<button type="button" class="chip chip--zones chip--sep" id="zones-toggle" aria-pressed="${map.hasLayer(zonesGroup)}">` +
-      `<span class="chip__dot" style="--c:var(--sunflower)"></span><span id="zones-label"></span></button>`;
+      `<button type="button" class="chip chip--zones" id="zones-toggle" aria-pressed="${map.hasLayer(zonesGroup)}">` +
+      `<span class="chip__dot" style="--c:var(--sunflower)"></span><span id="zones-label"></span></button>` +
+      chips.map((c) =>
+        `<button type="button" class="chip${c.id === 'all' ? ' chip--sep' : ''}" data-filter="${c.id}" aria-pressed="${c.id === activeFilter}"${c.color ? ` style="--c:${c.color}"` : ''}>` +
+        `${c.color ? `<span class="chip__dot" style="--c:${c.color}"></span>` : ''}${esc(c.label)}</button>`
+      ).join('');
     updateZonesLabel();
     updateFavUi();
     updateNowUi();
@@ -472,7 +474,7 @@
 
   const updateNowUi = () => {
     const label = $('#now-label');
-    if (label) label.textContent = `Сейчас · ${MONTHS[month - 1]}, ${period.label}`;
+    if (label) label.innerHTML = `Сейчас<span class="chip__more"> · ${MONTHS[month - 1]}, ${period.label}</span>`;
     const btn = $('#now-toggle');
     if (btn) btn.setAttribute('aria-pressed', String(nowMode));
     markers.forEach((m, id) => syncPinNow(id));
@@ -749,6 +751,15 @@
   };
   desktopMq.addEventListener('change', syncDesktop);
   syncDesktop();
+
+  // Телефон: «Маршруты» и «Районы» внизу под пальцем — нажимают тот же чип и повторяют его состояние
+  document.querySelectorAll('[data-proxy]').forEach((btn) => {
+    const target = () => document.getElementById(btn.dataset.proxy);
+    btn.addEventListener('click', () => { const t = target(); if (t) t.click(); });
+    const sync = () => { const t = target(); btn.setAttribute('aria-pressed', t ? t.getAttribute('aria-pressed') || 'false' : 'false'); };
+    new MutationObserver(sync).observe(filtersEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    sync();
+  });
 
   $('#open-list').addEventListener('click', () => {
     drawerSheet.set('closed');

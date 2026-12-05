@@ -335,6 +335,13 @@ svg { display: block; }
   pointer-events: none;
 }
 .mobile-bar .btn { pointer-events: auto; min-height: 48px; background: var(--pine-900); color: var(--on-dark); box-shadow: 0 16px 30px -12px rgb(19 42 34 / 0.8); }
+/* Три раздела одной «таблеткой»: Список · Маршруты · Районы */
+.mobile-bar__group { pointer-events: auto; display: flex; gap: 2px; padding: 4px; border-radius: 9999px; background: var(--pine-900); box-shadow: 0 16px 30px -12px rgb(19 42 34 / 0.8); }
+.mobile-bar__group .btn { min-height: 44px; padding: 0 14px; gap: 6px; font-size: 14px; background: transparent; box-shadow: none; }
+.mobile-bar__group .btn svg { width: 18px; height: 18px; }
+.mobile-bar__group .btn[aria-pressed="true"] { background: var(--sunflower); color: #132A22; }
+/* На телефоне эти чипы живут внизу — сверху не дублируем */
+@media (max-width: 899.98px) { #routes-toggle, #zones-toggle, .chip__more { display: none; } }
 .list, .drawer {
   left: 0; right: 0; bottom: 0;
   max-height: none;
