@@ -225,12 +225,21 @@
   function showTileDiag() {
     if (!diagEl) return;
     const pane = document.querySelector('.leaflet-tile-pane');
-    diagEl.textContent = `Подложка: ${['OpenStreetMap', 'Esri'][tileStat.source]}
-Загружено плиток: ${tileStat.loaded}, ошибок: ${tileStat.errors}
-`
-      + `Прозрачность слоя: ${pane ? getComputedStyle(pane).opacity : '—'}, SW: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'да' : 'нет'}
-${navigator.userAgent}`;
+    const tiles = [...document.querySelectorAll('.leaflet-tile')];
+    const t = tiles.find((el) => el.classList.contains('leaflet-tile-loaded')) || tiles[0];
+    const r = t ? t.getBoundingClientRect() : null;
+    const cs = t ? getComputedStyle(t) : null;
+    diagEl.textContent = [
+      `Подложка: ${['OpenStreetMap', 'Esri'][tileStat.source]}, масштаб ${map.getZoom()}`,
+      `Загружено плиток: ${tileStat.loaded}, ошибок: ${tileStat.errors}, в DOM: ${tiles.length}`,
+      `Слой: opacity ${pane ? getComputedStyle(pane).opacity : '—'}, SW: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'да' : 'нет'}`,
+      t ? `Плитка: ${t.naturalWidth}×${t.naturalHeight}, на экране ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}, opacity ${cs.opacity}, visibility ${cs.visibility}` : 'Плиток нет',
+      t ? t.src.replace(/^https:\/\//, '') : '',
+      `Экран ${innerWidth}×${innerHeight} @${devicePixelRatio}`,
+      navigator.userAgent
+    ].join('\n');
   }
+  if (diagEl) setInterval(showTileDiag, 1000);
   useTiles(0);
   showTileDiag();
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
