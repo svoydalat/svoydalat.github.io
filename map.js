@@ -206,19 +206,44 @@
       attribution: 'Tiles &copy; Esri' }
   ];
   const tileStat = { source: 0, loaded: 0, errors: 0 };
+  const TILE_KEY = 'svoy-dalat-tiles-source';
+  const TILE_TIMEOUT_MS = 5000; // встроенные браузеры Zalo/Telegram при недоступном сервере ждут без ошибки — карта остаётся белой
+  const tried = new Set();
   let tileLayer = null;
+  let tileTimer = 0;
   const useTiles = (i) => {
     if (tileLayer) map.removeLayer(tileLayer);
+    clearTimeout(tileTimer);
+    tried.add(i);
     tileStat.source = i; tileStat.loaded = 0; tileStat.errors = 0;
     const src = TILE_SOURCES[i];
-    tileLayer = L.tileLayer(src.url, { maxZoom: src.maxZoom, attribution: src.attribution }).addTo(map);
-    tileLayer.on('tileload', () => { tileStat.loaded++; showTileDiag(); });
-    tileLayer.on('tileerror', () => {
+    const next = () => {
+      const j = TILE_SOURCES.findIndex((_, k) => !tried.has(k));
+      if (j >= 0 && tileStat.loaded === 0) useTiles(j);
+    };
+    const layer = L.tileLayer(src.url, { maxZoom: src.maxZoom, attribution: src.attribution }).addTo(map);
+    tileLayer = layer;
+    layer.on('tileload', () => {
+      if (tileLayer !== layer) return; // запоздалый ответ от уже снятой подложки
+      if (tileStat.loaded++ === 0) {
+        clearTimeout(tileTimer);
+        try { localStorage.setItem(TILE_KEY, String(i)); } catch (e) { /* без запоминания */ }
+      }
+      showTileDiag();
+    });
+    layer.on('tileerror', () => {
+      if (tileLayer !== layer) return;
       tileStat.errors++; showTileDiag();
       // Несколько ошибок подряд и ни одной загруженной плитки — источник недоступен
-      if (tileStat.errors >= 3 && tileStat.loaded === 0 && i + 1 < TILE_SOURCES.length) useTiles(i + 1);
+      if (tileStat.errors >= 3) next();
     });
+    // Ни одной плитки за 5 с (запросы повисли без ответа) — тоже переключаемся
+    tileTimer = setTimeout(next, TILE_TIMEOUT_MS);
   };
+  // Начинаем с подложки, которая сработала на этом устройстве в прошлый раз
+  let firstSource = 0;
+  try { firstSource = Number(localStorage.getItem(TILE_KEY)) || 0; } catch (e) { /* по умолчанию OSM */ }
+  if (!TILE_SOURCES[firstSource]) firstSource = 0;
   // map.html?diag — плашка с состоянием подложки (для проверки на телефоне)
   const diagEl = /[?&]diag\b/.test(location.search) ? document.body.appendChild(document.createElement('div')) : null;
   if (diagEl) diagEl.style.cssText = 'position:fixed;left:8px;right:8px;top:50%;z-index:5000;padding:10px 12px;border-radius:12px;background:#fff;color:#132A22;font:600 13px/1.4 system-ui;box-shadow:0 8px 24px rgb(0 0 0/.3);white-space:pre-wrap';
@@ -240,7 +265,7 @@
     ].join('\n');
   }
   if (diagEl) setInterval(showTileDiag, 1000);
-  useTiles(0);
+  useTiles(firstSource);
   showTileDiag();
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
 
