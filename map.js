@@ -198,10 +198,41 @@
 
   // CARTO Voyager из ТЗ теперь отдаёт заглушку «нужен API-ключ», поэтому берём OpenStreetMap
   // (как и карта жилья на главной); тёплый оттенок задаёт .leaflet-tile-pane в map.css
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
-  }).addTo(map);
+  // Если плитки OSM не грузятся (сеть оператора, блокировка, сбой сервера), переходим на запасную подложку Esri
+  const TILE_SOURCES = [
+    { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>' },
+    { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxZoom: 19,
+      attribution: 'Tiles &copy; Esri' }
+  ];
+  const tileStat = { source: 0, loaded: 0, errors: 0 };
+  let tileLayer = null;
+  const useTiles = (i) => {
+    if (tileLayer) map.removeLayer(tileLayer);
+    tileStat.source = i; tileStat.loaded = 0; tileStat.errors = 0;
+    const src = TILE_SOURCES[i];
+    tileLayer = L.tileLayer(src.url, { maxZoom: src.maxZoom, attribution: src.attribution }).addTo(map);
+    tileLayer.on('tileload', () => { tileStat.loaded++; showTileDiag(); });
+    tileLayer.on('tileerror', () => {
+      tileStat.errors++; showTileDiag();
+      // Несколько ошибок подряд и ни одной загруженной плитки — источник недоступен
+      if (tileStat.errors >= 3 && tileStat.loaded === 0 && i + 1 < TILE_SOURCES.length) useTiles(i + 1);
+    });
+  };
+  // map.html?diag — плашка с состоянием подложки (для проверки на телефоне)
+  const diagEl = /[?&]diag\b/.test(location.search) ? document.body.appendChild(document.createElement('div')) : null;
+  if (diagEl) diagEl.style.cssText = 'position:fixed;left:8px;right:8px;top:50%;z-index:5000;padding:10px 12px;border-radius:12px;background:#fff;color:#132A22;font:600 13px/1.4 system-ui;box-shadow:0 8px 24px rgb(0 0 0/.3);white-space:pre-wrap';
+  function showTileDiag() {
+    if (!diagEl) return;
+    const pane = document.querySelector('.leaflet-tile-pane');
+    diagEl.textContent = `Подложка: ${['OpenStreetMap', 'Esri'][tileStat.source]}
+Загружено плиток: ${tileStat.loaded}, ошибок: ${tileStat.errors}
+`
+      + `Прозрачность слоя: ${pane ? getComputedStyle(pane).opacity : '—'}, SW: ${navigator.serviceWorker && navigator.serviceWorker.controller ? 'да' : 'нет'}
+${navigator.userAgent}`;
+  }
+  useTiles(0);
+  showTileDiag();
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
 
   // Кнопки зума и «Где я»: слева-снизу на десктопе, справа-сверху (под чипсами) на телефоне

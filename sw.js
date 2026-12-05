@@ -3,7 +3,7 @@
    После изменения файлов сайта увеличьте номер версии в VERSION.
    CRM (/crm/) живёт отдельно, у неё свой service worker — здесь она не обрабатывается.
    ========================================================= */
-const VERSION = 'svoy-dalat-v73';
+const VERSION = 'svoy-dalat-v74';
 const SHELL = `${VERSION}-shell`;
 const TILES = 'svoy-dalat-tiles'; // без версии: при обновлении сайта плитки карты не стираются
 const NETWORK_TIMEOUT_MS = 3000; // дольше ждать сеть не стоим: на слабом интернете открываем сохранённую копию
@@ -149,7 +149,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Плитки карты OpenStreetMap
-  if (url.hostname === 'tile.openstreetmap.org') {
+  if (url.hostname === 'tile.openstreetmap.org' || url.hostname === 'server.arcgisonline.com') {
     event.respondWith(cacheFirstTile(request).catch(() => Response.error()));
     return;
   }
