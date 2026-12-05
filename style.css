@@ -2030,6 +2030,19 @@ body .text-xs, body .legal__link, .price-card__badge { font-size: 13px; }
   transition: background 0.2s, transform 0.2s;
 }
 .xray__cta:hover { background: var(--pine-700); transform: translateY(-2px); }
+/* Телефон и планшет: все пункты в одной ячейке, виден только выбранный — высота блока постоянная, ничего не прыгает */
+.xray__nav { display: none; }
+@media (max-width: 1023px) {
+  .xray__list { grid-template-areas: "x"; }
+  .xray__list li { grid-area: x; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0s 0.25s; }
+  .xray__list li.is-active { visibility: visible; opacity: 1; transition: opacity 0.25s; }
+  .xray__nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.25rem; }
+  .xray__arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 9999px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(22 37 31 / 0.12); cursor: pointer; }
+  .xray__arrow svg { width: 1.25rem; height: 1.25rem; }
+  .xray__arrow:active { transform: scale(0.94); }
+  .xray__arrow:focus-visible { outline: 2px solid var(--pine-600); outline-offset: 2px; }
+  .xray__count { min-width: 4.5rem; text-align: center; font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+}
 @media (max-width: 639px) {
   .xray__pin { width: 1.9rem; height: 1.9rem; font-size: 0.8125rem; }
   .xray__list b { font-size: 1.2rem; }

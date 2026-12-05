@@ -351,19 +351,22 @@
   if (xray) {
     const pins = xray.querySelectorAll('[data-xray-pin]');
     const items = xray.querySelectorAll('[data-xray-item]');
-    const setActive = (i, fromPin) => {
+    const count = xray.querySelector('[data-xray-count]');
+    let active = 0;
+    // На телефоне под картинкой одна карточка выбранного пункта (CSS), страница не прокручивается
+    const setActive = (i) => {
+      active = i;
       pins.forEach((pin, k) => pin.setAttribute('aria-pressed', String(k === i)));
       items.forEach((item, k) => item.classList.toggle('is-active', k === i));
-      // На телефоне список под картинкой: показываем выбранный пункт, если он ниже экрана
-      if (fromPin && window.matchMedia('(max-width: 1023px)').matches) {
-        const box = items[i].getBoundingClientRect();
-        if (box.bottom > window.innerHeight - 80) items[i].scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-      }
+      if (count) count.textContent = `${i + 1} из ${items.length}`;
     };
-    pins.forEach((pin, i) => pin.addEventListener('click', () => setActive(i, true)));
+    pins.forEach((pin, i) => pin.addEventListener('click', () => setActive(i)));
+    xray.querySelectorAll('[data-xray-step]').forEach((btn) => btn.addEventListener('click', () => {
+      setActive((active + Number(btn.dataset.xrayStep) + items.length) % items.length);
+    }));
     items.forEach((item, i) => {
-      item.addEventListener('click', () => setActive(i, false));
-      item.addEventListener('mouseenter', () => setActive(i, false));
+      item.addEventListener('click', () => setActive(i));
+      item.addEventListener('mouseenter', () => setActive(i));
     });
   }
 

@@ -373,7 +373,7 @@
               <button type="button" class="xray__pin" style="--x:18%;--y:82%" data-xray-pin="5" aria-pressed="false" aria-label="6. Крутая улица"><span aria-hidden="true">6</span></button>
               <figcaption class="xray__caption">Иллюстрация, а&nbsp;не&nbsp;реальный дом</figcaption>
             </figure>
-            <ol class="xray__list">
+            <ol class="xray__list" aria-live="polite">
               <li class="is-active" data-xray-item="0"><b>Стена без солнца</b><span>Тёмная стена и&nbsp;пятна у&nbsp;фундамента&nbsp;— признак сырости. В&nbsp;сезон дождей в&nbsp;таких домах появляется плесень. Смотрю, куда выходят окна и&nbsp;как выглядят углы на&nbsp;видео.</span></li>
               <li data-xray-item="1"><b>Большие окна, нет отопления</b><span>Ночью в&nbsp;Далате +12…+16°, отопления в&nbsp;домах обычно нет. Уточняю, есть&nbsp;ли обогреватель, тёплое одеяло и&nbsp;горячая вода в&nbsp;душе.</span></li>
               <li data-xray-item="2"><b>Электричество отдельно</b><span>Свет часто оплачивают по&nbsp;счётчику и&nbsp;по&nbsp;тарифу хозяина. Цену за&nbsp;кВт·ч и&nbsp;воду лучше узнать до&nbsp;договора, а&nbsp;не&nbsp;при выезде.</span></li>
@@ -381,6 +381,11 @@
               <li data-xray-item="4"><b>Петух за&nbsp;забором</b><span>В&nbsp;частном секторе петухи поют с&nbsp;рассвета. Если спите чутко&nbsp;— ищем дом подальше от&nbsp;дворов с&nbsp;хозяйством.</span></li>
               <li data-xray-item="5"><b>Крутая улица</b><span>Далат стоит на&nbsp;холмах. Подъём, которого не&nbsp;видно на&nbsp;фото,&nbsp;— тяжело с&nbsp;сумками и&nbsp;скользко на&nbsp;байке в&nbsp;дождь. Смотрю рельеф по&nbsp;карте.</span></li>
             </ol>
+            <div class="xray__nav">
+              <button type="button" class="xray__arrow" data-xray-step="-1" aria-label="Предыдущий пункт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="xray__count" data-xray-count>1 из 6</span>
+              <button type="button" class="xray__arrow" data-xray-step="1" aria-label="Следующий пункт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
           </div>
           <a href="podbor.html" class="xray__cta">Подобрать жильё&nbsp;— 4&nbsp;500&nbsp;₽ <svg class="h-5 w-5" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
