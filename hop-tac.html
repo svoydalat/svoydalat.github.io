@@ -146,7 +146,7 @@
       </g>
     </svg>
     <div class="wrap">
-      <div class="topbar"><a class="lang" href="index.html" lang="ru">Русский</a></div>
+      <div class="topbar"><a class="lang" id="ru-tr" href="index.html" lang="ru">Русский</a></div>
       <div class="me">
         <img class="me__photo" src="img/dmitry.webp" width="640" height="800" alt="Dmitry (Dima)">
         <p class="me__name">Dmitry (Dima)</p>
@@ -243,6 +243,15 @@
   <footer class="wrap">
     <p>Dmitry (Dima) — Svoy v Dalate · <a href="index.html" lang="ru">Trang chính (tiếng Nga)</a></p>
   </footer>
+  <script>
+    // Для автора: hop-tac.html?ru=1 — кнопка «Перевод на русский» (Google Translate) вместо ссылки «Русский». Хозяева жилья её не видят.
+    (function () {
+      var a = document.getElementById('ru-tr');
+      if (!a || location.search.indexOf('ru=1') < 0 || location.hostname.indexOf('translate') >= 0) return;
+      a.href = 'https://translate.google.com/translate?sl=vi&tl=ru&u=' + encodeURIComponent(location.origin + location.pathname);
+      a.textContent = 'Перевод на русский';
+    })();
+  </script>
   <script src="analytics.js" defer></script>
 </body>
 </html>
