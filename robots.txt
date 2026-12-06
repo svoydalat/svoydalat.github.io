@@ -1,2 +1,15 @@
+# Роботы превью ссылок (Threads/Instagram, Telegram, Zalo, X) — можно: иначе в соцсетях не будет картинки.
+# Из поиска страницы скрыты тегом noindex.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: meta-externalagent
+User-agent: Twitterbot
+User-agent: TelegramBot
+User-agent: Zalo
+User-agent: ZaloPC
+User-agent: ZaloBot
+User-agent: Zalobot
+Allow: /
+
 User-agent: *
 Disallow: /
