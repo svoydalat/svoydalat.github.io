@@ -739,18 +739,19 @@
     field.placeholder = contactPlaceholder(channel);
   };
 
-  const leadTelegramUrl = (lead) => {
-    const text = [
-      'Заявка с сайта (Далат)',
-      `Имя: ${lead.name}`,
-      `Связь: ${lead.contact} (${channelsRu[lead.channel] || lead.channel})`,
-      lead.arrival && `Приезд: ${lead.arrival.split('-').reverse().join('.')}`,
-      lead.guests && `Гостей: ${lead.guests}`,
-      lead.services && lead.services.length && `Нужно: ${lead.services.map((s) => servicesRu[s] || s).join(', ')}`,
-      lead.message
-    ].filter(Boolean).join('\n');
-    return `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(text)}`;
-  };
+  const leadText = (lead) => [
+    'Заявка с сайта (Далат)',
+    `Имя: ${lead.name}`,
+    `Связь: ${lead.contact} (${channelsRu[lead.channel] || lead.channel})`,
+    lead.arrival && `Приезд: ${lead.arrival.split('-').reverse().join('.')}`,
+    lead.guests && `Гостей: ${lead.guests}`,
+    lead.services && lead.services.length && `Нужно: ${lead.services.map((s) => servicesRu[s] || s).join(', ')}`,
+    lead.message
+  ].filter(Boolean).join('\n');
+  const leadTelegramUrl = (lead) => `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(leadText(lead))}`;
+  // Кто выбрал WhatsApp, часто не пользуется Telegram — заявка открывается в WhatsApp
+  const WHATSAPP_NUMBER = (leadForm && leadForm.dataset.whatsapp) || '84339773756';
+  const leadWhatsAppUrl = (lead) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(leadText(lead))}`;
 
   if (leadForm && leadStatus) {
     const showLeadStatus = (html, ok) => {
@@ -802,6 +803,12 @@
         return;
       }
 
+      if (lead.channel === 'whatsapp') {
+        window.open(leadWhatsAppUrl(lead), '_blank', 'noopener,noreferrer');
+        showLeadStatus('Открываю WhatsApp с готовой заявкой — осталось нажать «Отправить».', true);
+        if (window.svoyGoal) window.svoyGoal('wa_lead');
+        return;
+      }
       openTelegram(leadTelegramUrl(lead));
       showLeadStatus('Открываю Telegram с готовой заявкой — осталось нажать «Отправить».', true);
       if (window.svoyGoal) window.svoyGoal('tg_lead');
