@@ -11,7 +11,8 @@
      tg_favs    — «Отправить мой список» из избранного
      tg_lead    — форма заявки: открыт Telegram с готовой заявкой
      wa_lead    — форма заявки: открыт WhatsApp с готовой заявкой
-     tg_other   — любая другая кнопка Telegram (шапка, подвал, подбор жилья)
+     tg_other   — любая другая кнопка Telegram (шапка, подвал, форма вопроса)
+     buy_guide  — кнопка «Купить» гайд
      gmaps      — «Открыть в Google Maps» в карточке места
      channel    — переход в Telegram-канал
    После правки: поднимите VERSION в sw.js и закоммитьте.
@@ -19,7 +20,10 @@
 (() => {
   const CONFIG = {
     metrikaId: '114716215',
-    tgChannel: 'svoidalat'
+    // Канала @svoidalat нет (проверено 22.12.2026) — ссылки на канал скрыты
+    tgChannel: '',
+    // Платёжная ссылка Robokassa на гайд «Сними жильё в Далате сам». Пусто — кнопка «Купить» неактивна, подпись «Скоро в продаже»
+    guideUrl: ''
   };
 
   const id = /^\d+$/.test(CONFIG.metrikaId) ? Number(CONFIG.metrikaId) : 0;
@@ -49,7 +53,9 @@
     const page = location.pathname.split('/').pop() || 'index.html';
     if (a.id === 'place-gmaps') return goal('gmaps', { page });
     if (a.closest('[data-channel]')) return goal('channel', { page });
-    if (!/^https:\/\/t\.me\//.test(a.href)) return;
+    if (a.hasAttribute('data-buy')) return goal('buy_guide', { page });
+    // На телефоне script.js превращает t.me в tg:// или intent:// — их тоже считаем
+    if (!/^(https:\/\/t\.me\/|tg:\/\/|intent:\/\/resolve)/.test(a.href)) return;
     if (a.id === 'place-tg') return goal('tg_place', { page });
     if (a.id === 'route-tg') return goal('tg_route', { page });
     if (a.id === 'fav-send') return goal('tg_favs', { page });
@@ -70,4 +76,22 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showChannel);
   else showChannel();
+
+  // Кнопки «Купить гайд»: ведут на платёжную страницу; пока ссылки нет — неактивны
+  const setupBuy = () => {
+    const url = CONFIG.guideUrl.trim();
+    document.querySelectorAll('[data-buy]').forEach((btn) => {
+      if (/^https:\/\//.test(url)) {
+        btn.href = url;
+        btn.target = '_blank';
+        btn.rel = 'noopener';
+      } else {
+        btn.removeAttribute('href');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.textContent = 'Скоро в продаже';
+      }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupBuy);
+  else setupBuy();
 })();

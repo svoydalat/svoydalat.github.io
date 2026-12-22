@@ -728,7 +728,7 @@
   const leadForm = document.getElementById('lead-form');
   const leadStatus = document.getElementById('lead-status');
   const TELEGRAM_USER = (leadForm && leadForm.dataset.telegram) || 'razumovdimka';
-  const servicesRu = { consult: 'консультация', housing: 'подбор жилья', turnkey: 'переезд под ключ', question: 'вопрос' };
+  const servicesRu = { guide: 'вопрос о гайде', question: 'вопрос о Далате' };
   const channelsRu = { telegram: 'Telegram', whatsapp: 'WhatsApp', phone: 'звонок' };
   const contactPlaceholder = (channel) => (channel === 'telegram' ? '@ник или номер' : '+7 900 000-00-00');
   // Для звонка и WhatsApp поле становится телефонным: на телефоне открывается цифровая клавиатура
@@ -745,7 +745,7 @@
     `Связь: ${lead.contact} (${channelsRu[lead.channel] || lead.channel})`,
     lead.arrival && `Приезд: ${lead.arrival.split('-').reverse().join('.')}`,
     lead.guests && `Гостей: ${lead.guests}`,
-    lead.services && lead.services.length && `Нужно: ${lead.services.map((s) => servicesRu[s] || s).join(', ')}`,
+    lead.services && lead.services.length && `Тема: ${lead.services.map((s) => servicesRu[s] || s).join(', ')}`,
     lead.message
   ].filter(Boolean).join('\n');
   const leadTelegramUrl = (lead) => `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(leadText(lead))}`;

@@ -3,7 +3,7 @@
    После изменения файлов сайта увеличьте номер версии в VERSION.
    CRM (/crm/) живёт отдельно, у неё свой service worker — здесь она не обрабатывается.
    ========================================================= */
-const VERSION = 'svoy-dalat-v86';
+const VERSION = 'svoy-dalat-v87';
 const SHELL = `${VERSION}-shell`;
 const TILES = 'svoy-dalat-tiles'; // без версии: при обновлении сайта плитки карты не стираются
 const NETWORK_TIMEOUT_MS = 3000; // дольше ждать сеть не стоим: на слабом интернете открываем сохранённую копию
@@ -12,9 +12,9 @@ const TRIM_DELAY_MS = 5000; // лишние плитки чистим не на 
 
 // Всё, без чего страницы не откроются
 const PRECACHE = [
-  './', 'index.html', 'map.html', 'podbor.html', 'oferta.html', 'privacy.html', 'soglasie.html', 'realty.html', 'offline.html',
+  './', 'index.html', 'map.html', 'oferta.html', 'privacy.html', 'soglasie.html', 'realty.html', 'offline.html',
   'style.css', 'tw.css', 'map.css', 'guard.css', 'fonts.css', 'theme-dark.css', 'theme.js',
-  'script.js', 'places.js', 'routes.js', 'map.js', 'podbor.js', 'podbor.css', 'guard.js', 'pwa.js', 'admin.js', 'admin.css', 'analytics.js',
+  'script.js', 'places.js', 'routes.js', 'map.js', 'guard.js', 'pwa.js', 'admin.js', 'admin.css', 'analytics.js',
   'manifest.webmanifest',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png',
