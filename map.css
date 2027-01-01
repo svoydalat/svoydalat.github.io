@@ -632,7 +632,7 @@ body.route-open .mobile-bar, body.route-open .fav-bar { display: none; }
   :root { --tabbar-h: calc(4.25rem + env(safe-area-inset-bottom)); }
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 1040;
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
     background: var(--paper);
     box-shadow: 0 -1px 0 rgb(22 37 31 / 0.08), 0 -12px 30px -18px rgb(19 42 34 / 0.35);
