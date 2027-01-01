@@ -1,7 +1,7 @@
 {
   "name": "Свой в Далате",
   "short_name": "Свой в Далате",
-  "description": "Карта-гид по Далату и дистанционная подготовка переезда: консультация и подбор жилья.",
+  "description": "Карта-гид по Далату и гайд, как снять жильё самому.",
   "id": "./",
   "lang": "ru",
   "start_url": "./index.html?source=pwa",
@@ -16,6 +16,6 @@
   ],
   "shortcuts": [
     { "name": "Карта Далата", "url": "map.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Подбор жилья", "url": "podbor.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Гайд по жилью", "url": "index.html#guide", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

@@ -13,6 +13,8 @@
      wa_lead    — форма заявки: открыт WhatsApp с готовой заявкой
      tg_other   — любая другая кнопка Telegram (шапка, подвал, форма вопроса)
      buy_guide  — кнопка «Купить» гайд
+     check_start — начата «Проверка перед залогом»
+     check_done  — проверка пройдена (gaps — сколько пунктов не хватает)
      gmaps      — «Открыть в Google Maps» в карточке места
      channel    — переход в Telegram-канал
    После правки: поднимите VERSION в sw.js и закоммитьте.
@@ -22,7 +24,7 @@
     metrikaId: '114716215',
     // Канала @svoidalat нет (проверено 22.12.2026) — ссылки на канал скрыты
     tgChannel: '',
-    // Платёжная ссылка Robokassa на гайд «Сними жильё в Далате сам». Пусто — кнопка «Купить» неактивна, подпись «Скоро в продаже»
+    // Платёжная ссылка Robokassa на гайд «Сними жильё в Далате сам». Пусто — кнопка ведёт в Telegram (текст в index.html)
     guideUrl: ''
   };
 
@@ -77,20 +79,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showChannel);
   else showChannel();
 
-  // Кнопки «Купить гайд»: ведут на платёжную страницу; пока ссылки нет — неактивны
+  // Кнопки гайда: есть платёжная ссылка — ведут на оплату, нет — остаются ссылкой в Telegram из разметки
   const setupBuy = () => {
     const url = CONFIG.guideUrl.trim();
+    if (!/^https:\/\//.test(url)) return;
     document.querySelectorAll('[data-buy]').forEach((btn) => {
-      if (/^https:\/\//.test(url)) {
-        btn.href = url;
-        btn.target = '_blank';
-        btn.rel = 'noopener';
-      } else {
-        btn.removeAttribute('href');
-        btn.setAttribute('aria-disabled', 'true');
-        btn.textContent = 'Скоро в продаже';
-      }
+      btn.href = url;
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+      btn.textContent = 'Купить — файл придёт на почту';
     });
+    document.querySelectorAll('[data-buy-note]').forEach((el) => { el.textContent = 'Оплата картой или СБП, чек приходит автоматически.'; });
+    document.querySelectorAll('[data-buy-only]').forEach((el) => { el.hidden = false; });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupBuy);
   else setupBuy();

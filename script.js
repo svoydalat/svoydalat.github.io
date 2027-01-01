@@ -46,6 +46,7 @@
   const telegramMessage = (kind, detail) => {
     if (kind === 'service') return `Здравствуйте! Интересует услуга «${detail}» в Далате. Подскажите детали: `;
     if (kind === 'road') return `Здравствуйте! Еду в Далат (${detail}). Подскажите, как лучше добраться и что учесть в дороге: `;
+    if (kind === 'guide') return 'Здравствуйте! Хочу гайд «Сними жильё в Далате сам». Как его получить? ';
     if (kind === 'housing') return `Здравствуйте! Ищу жильё в Далате${detail ? ` (${detail})` : ''}. Мои даты и бюджет: `;
     return 'Здравствуйте! Я с сайта «Свой в Далате». Хочу спросить про поездку в Далат: ';
   };
@@ -274,9 +275,9 @@
   /* ---------- «Живое окно»: утро, день, вечер или ночь в Далате ---------- */
   // Для проверки: ?daypart=night (morning, day, evening)
   const DAYPART_TEXT = {
-    morning: { msg: 'Доброе утро! Над озером туман — к обеду рассеется ☁️', status: 'в сети' },
-    day: { msg: 'Возьмите кофту — вечером в горах свежо 🙂', status: 'в сети' },
-    evening: { msg: 'Закат над Суан Хыонг — лучшее время для прогулки 🌅', status: 'в сети' },
+    morning: { msg: 'Доброе утро! Над озером туман — к обеду рассеется ☁️', status: 'совет на сегодня' },
+    day: { msg: 'Возьмите кофту — вечером в горах свежо 🙂', status: 'совет на сегодня' },
+    evening: { msg: 'Закат над Суан Хыонг — лучшее время для прогулки 🌅', status: 'совет на сегодня' },
     night: { msg: 'В Далате ночь. Пишите — отвечу утром 🌙', status: 'ответит утром' }
   };
   const forcedDaypart = new URLSearchParams(location.search).get('daypart');
@@ -370,6 +371,71 @@
     });
   }
 
+  /* ---------- «Проверка перед залогом»: сумма → 5 вопросов → чего не хватает ---------- */
+  // Суммы: залог «1+1» и курс 1 млн ₫ = 3000–3500 ₽ — как в гайде. Ответы никуда не отправляются
+  const check = document.querySelector('[data-check]');
+  if (check) {
+    const QUESTIONS = [
+      ['Знаете, сколько хозяин берёт за свет и воду?', 'Цена света и воды', 'фразы хозяину и ориентир по тарифу'],
+      ['Знаете, как увидеть сырость по видео?', 'Сырость и плесень', 'чек-лист видеопросмотра'],
+      ['Знаете, как убедиться, что пишет сам хозяин?', 'Хозяин или посторонний', 'проверка перед оплатой'],
+      ['Знаете, как письменно закрепить возврат залога?', 'Возврат залога', 'договор на русском и вьетнамском'],
+      ['Знаете, как доказать, что царапина была до вас?', 'Чужие поломки', 'список на день заселения']
+    ];
+    const $ = (name) => check.querySelector(`[data-check-${name}]`);
+    const show = (name) => ['start', 'quiz', 'result'].forEach((k) => { $(k).hidden = k !== name; });
+    const track = (name, params) => { if (window.svoyGoal) window.svoyGoal(name, params); };
+    let step = 0, gaps = [], sum = 0;
+
+    const ask = () => {
+      $('step').textContent = `Вопрос ${step + 1} из ${QUESTIONS.length}`;
+      $('q').textContent = QUESTIONS[step][0];
+    };
+    const finish = () => {
+      const n = gaps.length;
+      $('title').textContent = n ? `Не хватает ${n} из ${QUESTIONS.length}` : 'Вы готовы. Гайд вам не нужен';
+      $('lead').textContent = n
+        ? `Закройте ${n === 1 ? 'этот пункт' : 'эти пункты'} до того, как отдадите ${sum} млн ₫. Всё это есть в гайде:`
+        : 'Вы уже знаете главное. Возьмите бесплатную карту и выберите район.';
+      $('gaps').replaceChildren(...gaps.map(([, name, fix]) => {
+        const li = document.createElement('li');
+        const b = document.createElement('b');
+        const span = document.createElement('span');
+        b.textContent = name;
+        span.textContent = fix;
+        li.append(b, span);
+        return li;
+      }));
+      $('gaps').hidden = !n;
+      $('helper').hidden = !n;
+      const cta = $('cta');
+      cta.href = n ? '#guide' : 'map.html';
+      cta.firstChild.textContent = n ? 'Что есть в\u00a0гайде\u00a0— 990\u00a0₽ ' : 'Открыть карту ';
+      show('result');
+      $('title').focus({ preventScroll: true });
+      track('check_done', { gaps: n });
+    };
+
+    check.querySelectorAll('[data-check-rent]').forEach((btn) => btn.addEventListener('click', () => {
+      sum = Number(btn.dataset.checkRent) * 2;
+      step = 0;
+      gaps = [];
+      $('sum').textContent = `${sum} млн ₫`;
+      $('rub').textContent = `(${sum * 3}–${Math.round(sum * 3.5)} тыс. ₽)`;
+      ask();
+      show('quiz');
+      $('q').focus({ preventScroll: true });
+      track('check_start');
+    }));
+    check.querySelectorAll('[data-check-answer]').forEach((btn) => btn.addEventListener('click', () => {
+      if (btn.dataset.checkAnswer === '0') gaps.push(QUESTIONS[step]);
+      step += 1;
+      if (step < QUESTIONS.length) ask(); else finish();
+    }));
+    $('again').addEventListener('click', () => show('start'));
+    check.hidden = false;
+  }
+
   /* ---------- Планировщик поездки: месяц → сезон, чемодан, открытка в Telegram ---------- */
   // Температуры — средние дневные максимумы и ночные минимумы Далата (многолетние, округлены)
   const plan = document.querySelector('[data-plan]');
@@ -406,10 +472,10 @@
     };
     const WHO = [['one', 'Один человек', 'нас будет один человек'], ['two', 'Двое', 'нас будет двое'], ['kids', 'С детьми', 'едем семьёй с детьми']];
     const WHAT = [
-      ['consult', 'Консультация', 'Интересует консультация'],
-      ['housing', 'Подбор жилья', 'Интересует подбор жилья'],
-      ['turnkey', 'Под ключ', 'Интересует пакет «Переезд под ключ»'],
-      ['unsure', 'Пока не знаю', 'Пока не знаю, что выбрать, — подскажите']
+      ['area', 'Выбрать район', 'Подскажите, какой район выбрать'],
+      ['road', 'Доехать', 'Подскажите, как лучше доехать'],
+      ['guide', 'Гайд по жилью', 'Хочу гайд по жилью'],
+      ['unsure', 'Пока не знаю', 'Подскажите, с чего начать']
     ];
     const plural = (n, one, few, many) => {
       const m10 = n % 10, m100 = n % 100;
